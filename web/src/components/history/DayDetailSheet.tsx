@@ -20,7 +20,7 @@ export function DayDetailSheet({ date, onClose }: { date: string | null; onClose
       onClose={onClose}
       title={date ? formatCalendarDate(date) : ''}
       footer={
-        <Button variant="secondary" onClick={() => navigate(`/log?date=${date}`)}>
+        <Button variant="secondary" onClick={() => navigate(`/app/log?date=${date}`)}>
           Edit this day
         </Button>
       }

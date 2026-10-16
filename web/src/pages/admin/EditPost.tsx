@@ -16,7 +16,7 @@ export default function EditPost() {
 
   if (!isNew && posts.isPending) return <p className="text-muted">Loading…</p>;
   const post = isNew ? null : posts.data?.find((p) => p.id === id);
-  if (!isNew && !post) return <Navigate to="/admin" replace />;
+  if (!isNew && !post) return <Navigate to="/app/admin" replace />;
 
   const onError = (error: Error) => toast.error(friendlyError(error));
 
@@ -32,7 +32,7 @@ export default function EditPost() {
           {
             onSuccess: (saved: AdminPostDto) => {
               toast.success(saved.isPublished ? 'Saved — live for readers' : 'Draft saved');
-              if (isNew) navigate(`/admin/${saved.id}`, { replace: true });
+              if (isNew) navigate(`/app/admin/${saved.id}`, { replace: true });
             },
             onError,
           },

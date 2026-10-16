@@ -62,7 +62,17 @@ Status: ✅ in MVP · 🕓 future · ⚠️ has open decisions.
 - ✅ Supporter content
 - ✅ Role-gated admin panel to publish
 
-## 10. Account & Privacy
+## 10. Public website (added 2026-10-16, after Task 13)
+- ✅ Public marketing site at `/` — landing, the method, about, privacy (the app moved to `/app`)
+- ✅ Public Learn library and reader — no account needed to read
+- ✅ Content endpoints opened: `GET /knowledge`, `/blog`, `/blog/:slug` no longer require auth
+- ✅ Prerendered to static HTML at build time, with per-page title/description/canonical/OG, `sitemap.xml` and `robots.txt`
+- 🕓 Rebuild-on-publish, so a new post gets its static page without a manual deploy
+- 🕓 Desktop layout for the signed-in app (still a centred mobile column on a laptop)
+
+> Not in the original scope. Added at the founder's request: knowHer had no front door at all — a stranger arriving at the domain met a bare login form — and Sivi's writing, the most natural reason to find the product, could not be read or indexed by anyone who had not already signed up.
+
+## 11. Account & Privacy
 - ✅ Export my data
 - ✅ Delete account (all data)
 - 🕓 Rolling-window retention job (raw → summary, delete raw) — **deferred post-launch**; ⚠️ automatic vs opt-in TBD (summary schema ships in MVP)
@@ -70,4 +80,4 @@ Status: ✅ in MVP · 🕓 future · ⚠️ has open decisions.
 ---
 
 ## Future (not MVP)
-🕓 ML cycle prediction · PCOD screening · anomaly flags · RAG chatbot · nutrition layer · photo/OCR import · community/forum · doctor finder · 3D visualization · Ayurveda body-type · app-store presence (Capacitor)
+🕓 Desktop layout for the app · rebuild-on-publish · ML cycle prediction · PCOD screening · anomaly flags · RAG chatbot · nutrition layer · photo/OCR import · community/forum · doctor finder · 3D visualization · Ayurveda body-type · app-store presence (Capacitor)

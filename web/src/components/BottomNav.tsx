@@ -2,11 +2,11 @@ import { BookOpen, House, LineChart, PenLine, UserRound } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
 const ITEMS = [
-  { to: '/', label: 'Home', icon: House, end: true },
-  { to: '/log', label: 'Log', icon: PenLine, end: false },
-  { to: '/cycle', label: 'Chart', icon: LineChart, end: false },
-  { to: '/learn', label: 'Learn', icon: BookOpen, end: false },
-  { to: '/profile', label: 'You', icon: UserRound, end: false },
+  { to: '/app', label: 'Home', icon: House, end: true },
+  { to: '/app/log', label: 'Log', icon: PenLine, end: false },
+  { to: '/app/cycle', label: 'Chart', icon: LineChart, end: false },
+  { to: '/app/learn', label: 'Learn', icon: BookOpen, end: false },
+  { to: '/app/profile', label: 'You', icon: UserRound, end: false },
 ] as const;
 
 /** Primary navigation. Pinned to the bottom, ≥44px targets, safe-area aware. */

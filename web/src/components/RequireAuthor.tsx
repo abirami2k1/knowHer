@@ -8,6 +8,6 @@ import { useMe } from '@/hooks/useMe';
 export function RequireAuthor() {
   const me = useMe();
   if (me.isPending) return null;
-  if (me.data?.role !== 'author') return <Navigate to="/" replace />;
+  if (me.data?.role !== 'author') return <Navigate to="/app" replace />;
   return <Outlet />;
 }

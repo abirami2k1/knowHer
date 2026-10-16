@@ -125,6 +125,52 @@ In production, attach it to the EC2 instance role. Locally, create a dev IAM use
 
 Without credentials, deletion **fails closed**: nothing is removed and the user is told to try again. If the final Cognito delete fails after the data is gone, the user is already disabled; the subject is queued in `PendingCognitoDeletion` and retried on API boot and daily.
 
+## The public site
+
+`/web` serves two surfaces from one bundle:
+
+| URL                                                                  | What it is                                                          |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `/`, `/method`, `/about`, `/privacy`, `/learn`, `/learn/:kind/:slug` | the public site — open to anyone, prerendered to static HTML        |
+| `/login`, `/signup`, `/onboarding`                                   | doorways, in neither shell                                          |
+| `/app/…`                                                             | the product, behind `RequireAuth`, mobile-first with the bottom nav |
+
+**The app lives under `/app`.** It used to be at `/`. One URL cannot be both a page a search engine can read and somebody's private dashboard, so they were split — that split is what makes a front door possible at all. The PWA's `start_url` is `/app`, so an installed knowHer opens the product rather than the marketing page.
+
+**Reading content needs no account.** `GET /knowledge`, `GET /blog` and `GET /blog/:slug` dropped `requireAuth`: a published article is writing meant to be read, and the public site is where someone meets Sivi before they ever sign up. The `isPublished` filter still lives in the service, so a draft is as invisible as it ever was — an unpublished slug answers 404, not 401. Everything that writes is still behind `requireRole('author')`.
+
+### Prerendering
+
+`npm run build` runs three steps: the client build, an SSR build of `src/site/entry-server.tsx`, and `scripts/prerender.mjs`, which renders each public route into real HTML with its own `<title>`, description, canonical and Open Graph tags, then writes `sitemap.xml` and `robots.txt`.
+
+This is not an optimisation. Every social preview bot — WhatsApp, Slack, LinkedIn, Facebook — runs no JavaScript at all, so without it a shared link shows nothing, and making the content public achieves little.
+
+Two things follow from it:
+
+- **Public pages must render with no browser, no session and no network.** That constraint is why the site components take their words from `src/site/copy.ts` and fetch nothing. The library lists do fetch, and ship placeholders in the static HTML; the individual pieces are seeded from the API at build time instead.
+- **Prerendering the library is best-effort.** If `VITE_API_URL` answers during the build, every published article and post gets its own static page and sitemap entry. If it does not — a laptop with no API, CI with no database — the build still succeeds and those pages are client-rendered. The trade is that **a newly published post needs a rebuild before it has a static page**; until then it is readable, just not previewable or easily indexed. Rebuilding on publish is the obvious next step and is not wired up.
+
+`VITE_SITE_URL` sets the origin in canonical URLs, OG tags and the sitemap. Set it in the deploy environment or they all point at the placeholder.
+
+### Hosting (S3 + CloudFront)
+
+The build emits directory-style pages — `dist/method/index.html` and so on — so CloudFront needs two things:
+
+1. **Append `index.html` to directory requests.** A CloudFront Function on viewer-request:
+
+   ```js
+   function handler(event) {
+     var request = event.request;
+     if (request.uri.endsWith('/')) request.uri += 'index.html';
+     else if (!request.uri.includes('.')) request.uri += '/index.html';
+     return request;
+   }
+   ```
+
+2. **Fall back to `/index.html` with a 200 for anything still missing**, so `/app/log` and the other client-side routes resolve. The prerendered pages carry a tiny inline script that empties `#root` on any path that is not one of them, so a client-side route never flashes the landing page's markup before React mounts.
+
+The service worker's navigation fallback is restricted to `/app`, `/login`, `/signup` and `/onboarding` for the same reason: letting it answer a public URL with the app shell would throw away that page's `<head>` and serve every crawler the same markup.
+
 ## Daily nudge (web push)
 
 A one-a-day reminder to log, sent only to browsers that opted in. Setup:

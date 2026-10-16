@@ -39,7 +39,7 @@ export function PostEditor({ post, saving, publishing, onSave, onPublish }: Post
   return (
     <section aria-labelledby="editor-title" className="space-y-6">
       <header>
-        <Link to="/admin" className="text-sm font-medium text-ink-soft hover:text-ink">
+        <Link to="/app/admin" className="text-sm font-medium text-ink-soft hover:text-ink">
           ← All posts
         </Link>
         <Eyebrow className="mt-4">

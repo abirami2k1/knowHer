@@ -24,11 +24,8 @@ const call = (method: string, path: string) => {
   });
 };
 
-describe('content routes are behind requireAuth', () => {
+describe('writing a post is behind requireAuth and the author role', () => {
   it.each([
-    ['GET', '/knowledge'],
-    ['GET', '/blog'],
-    ['GET', '/blog/welcome-from-sivi'],
     ['GET', '/admin/posts'],
     ['POST', '/blog'],
     ['PATCH', '/blog/abc'],
@@ -36,5 +33,19 @@ describe('content routes are behind requireAuth', () => {
     ['POST', '/blog/abc/unpublish'],
   ])('rejects an anonymous %s %s', async (method, path) => {
     expect((await call(method, path)).status).toBe(401);
+  });
+});
+
+describe('reading published content is public', () => {
+  // The public site is where someone meets Sivi before they have an account,
+  // so these must not answer 401. They reach the database, which these tests
+  // do not have — the point is only that the auth middleware let them through,
+  // which any status other than 401 proves.
+  it.each([
+    ['GET', '/knowledge'],
+    ['GET', '/blog'],
+    ['GET', '/blog/welcome-from-sivi'],
+  ])('does not demand a sign-in for %s %s', async (method, path) => {
+    expect((await call(method, path)).status).not.toBe(401);
   });
 });

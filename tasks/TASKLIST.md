@@ -270,6 +270,26 @@ Legend for status: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ---
 
+## Task 14 — PUBLIC WEBSITE (added 2026-10-16, after Task 13)
+
+> Not in the original plan. Added at the founder's request, with two decisions taken up front:
+> the app moves from `/` to `/app` so `/` can be a prerenderable public page, and published
+> content becomes readable without an account.
+
+- [x] **14.0.1** `[api]` Drop `requireAuth` from `GET /knowledge`, `GET /blog`, `GET /blog/:slug`; writes stay author-only. AC: anonymous read works, a draft still answers 404, `/admin/posts` still 401.
+- [x] **14.0.2** `[web]` Move the app to `/app`; `/` becomes the public site. Update every link, the PWA `start_url`, and the service worker's navigation fallback. AC: every in-app route resolves under `/app`; an installed PWA opens the product.
+- [x] **14.0.3** `[web]` `src/site/copy.ts` — all marketing copy in one place, under the health-safety rules. AC: no inline marketing prose in components.
+- [x] **14.0.4** `[web]` Site shell (header, footer, section primitives) + landing page. AC: renders at every width.
+- [x] **14.0.5** `[web]` `/method`, `/about`, `/privacy`. AC: reachable and on-brand.
+- [x] **14.0.6** `[web]` Public `/learn` library + reader, sharing the in-app lookup. AC: readable signed out.
+- [x] **14.0.7** `[web]` Build-time prerender to static HTML + per-page meta/OG + `sitemap.xml` + `robots.txt`. AC: a crawler that runs no JavaScript sees the full page text; `/app` is disallowed in robots.
+- [ ] **14.0.8** `[infra]` Rebuild-on-publish, so a newly published post gets its own static page without a manual deploy. AC: publishing triggers a build.
+- [ ] **14.0.9** `[web]` Desktop layout for the signed-in app (side nav, multi-column). AC: the app no longer reads as a phone column on a laptop.
+
+**Task 14 done when:** a stranger can land on knowHer, understand it, read Sivi's writing, and sign up — and a search engine can see all of it.
+
+---
+
 ## CROSS-CUTTING (verify continuously, not a phase)
 - [ ] Health-safety rules honored everywhere (no diagnosis, retrospective ovulation only, no "safe" signal, calm anovulatory). 
 - [ ] Cycle rules stay ONLY in `domain/cycle/` (volatility separation intact).

@@ -17,7 +17,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
 
   if (status === 'authed') {
-    const from = (location.state as { from?: string } | null)?.from ?? '/';
+    const from = (location.state as { from?: string } | null)?.from ?? '/app';
     return <Navigate to={from} replace />;
   }
 
@@ -27,7 +27,7 @@ export default function Login() {
     try {
       await signIn(email.trim(), password);
       toast.success('Welcome back.');
-      navigate((location.state as { from?: string } | null)?.from ?? '/', { replace: true });
+      navigate((location.state as { from?: string } | null)?.from ?? '/app', { replace: true });
     } catch (error) {
       const code = (error as { code?: string })?.code;
       if (code === 'UserNotConfirmedException') {

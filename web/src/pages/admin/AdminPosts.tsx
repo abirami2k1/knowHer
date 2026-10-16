@@ -20,7 +20,7 @@ export default function AdminPosts() {
       </header>
 
       <Link
-        to="/admin/new"
+        to="/app/admin/new"
         className="flex min-h-12 items-center justify-center gap-2 rounded-pill bg-primary px-5 font-medium text-paper hover:bg-primary/90"
       >
         <Plus aria-hidden className="size-5" /> New post
@@ -48,7 +48,10 @@ export default function AdminPosts() {
       <ul className="space-y-2.5">
         {posts.data?.map((post) => (
           <li key={post.id}>
-            <Link to={`/admin/${post.id}`} className="block rounded-card focus-visible:outline-2">
+            <Link
+              to={`/app/admin/${post.id}`}
+              className="block rounded-card focus-visible:outline-2"
+            >
               <Card className="px-5 py-4 transition-colors hover:bg-surface-sunken">
                 <div className="flex items-start justify-between gap-3">
                   <span className="font-display text-lg leading-snug text-ink">{post.title}</span>

@@ -66,7 +66,7 @@ export default function Profile() {
 
       {me.data?.role === 'author' && (
         <Link
-          to="/admin"
+          to="/app/admin"
           className="flex min-h-12 items-center justify-center rounded-pill bg-surface px-5 font-medium text-primary ring-1 ring-line hover:bg-surface-sunken"
         >
           Write and publish posts
