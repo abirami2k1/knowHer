@@ -127,6 +127,11 @@ describe('planEditStart', () => {
     expect(codeOf(() => planEditStart(history, 'b', '2026-07-01'))).toBe('cycle_exists');
   });
 
+  it('refuses moving the open cycle back past the cycle before it (would overlap)', () => {
+    expect(codeOf(() => planEditStart(history, 'c', '2026-07-20'))).toBe('invalid_input');
+    expect(codeOf(() => planEditStart(history, 'c', '2026-06-20'))).toBe('invalid_input');
+  });
+
   it('refuses an unknown cycle', () => {
     expect(codeOf(() => planEditStart(history, 'nope', '2026-07-31'))).toBe('not_found');
   });

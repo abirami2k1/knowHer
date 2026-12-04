@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CycleDto } from '@shared/types';
 import { useAuth } from '@/hooks/useAuth';
-import { deleteCycle, getCycles, postCycleStart } from '@/lib/api/cycles';
+import { deleteCycle, getCycles, patchCycleStart, postCycleStart } from '@/lib/api/cycles';
 
 export function useCycles() {
   const { status } = useAuth();
@@ -35,4 +35,13 @@ export function useStartCycle() {
 export function useDeleteCycle() {
   const refresh = useRefreshCycleReads();
   return useMutation({ mutationFn: deleteCycle, onSuccess: refresh });
+}
+
+export function useEditCycleStart() {
+  const refresh = useRefreshCycleReads();
+  return useMutation({
+    mutationFn: ({ id, startDate, today }: { id: string; startDate: string; today: string }) =>
+      patchCycleStart(id, startDate, today),
+    onSuccess: refresh,
+  });
 }

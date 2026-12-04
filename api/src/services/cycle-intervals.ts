@@ -115,20 +115,24 @@ export function planEditStart(
     throw new AppError(400, 'invalid_input', 'A cycle cannot start after it ended');
   }
 
-  const previous = previousOf(existing, startDate, cycleId);
-  const next = nextOf(existing, startDate, cycleId);
-  // Moving past a neighbour would reorder her history; that is an edit of the
-  // other cycle, not this one.
-  if (next && cycle.endDate && daysBetween(next.startDate, cycle.endDate) >= 0) {
+  // A start may move only between its own neighbours. Moving past one would
+  // reorder her history (and, for the open cycle, overlap the one before it);
+  // that is an edit of the other cycle, not this one.
+  const before = previousOf(existing, cycle.startDate, cycleId);
+  const after = nextOf(existing, cycle.startDate, cycleId);
+  if (before && daysBetween(before.startDate, startDate) <= 0) {
+    throw new AppError(400, 'invalid_input', 'That start date crosses the cycle before it');
+  }
+  if (after && daysBetween(startDate, after.startDate) <= 0) {
     throw new AppError(400, 'invalid_input', 'That start date crosses the cycle after it');
   }
 
   return {
-    close: previous
+    close: before
       ? {
-          id: previous.id,
+          id: before.id,
           endDate: addDays(startDate, -1),
-          length: lengthOf(previous.startDate, addDays(startDate, -1)),
+          length: lengthOf(before.startDate, addDays(startDate, -1)),
         }
       : null,
     update: {
