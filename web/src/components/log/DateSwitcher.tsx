@@ -5,9 +5,11 @@ import { formatCalendarDate, shiftDate, todayIsoDate } from '@/lib/dates';
 export function DateSwitcher({
   date,
   onChange,
+  label = 'Day to log',
 }: {
   date: string;
   onChange: (date: string) => void;
+  label?: string;
 }) {
   const today = todayIsoDate();
   const isToday = date === today;
@@ -24,7 +26,7 @@ export function DateSwitcher({
       </button>
 
       <label className="flex-1 text-center">
-        <span className="sr-only">Day to log</span>
+        <span className="sr-only">{label}</span>
         <input
           type="date"
           value={date}

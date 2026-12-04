@@ -8,11 +8,9 @@ export function useCycles() {
   return useQuery({ queryKey: ['cycles'], queryFn: getCycles, enabled: status === 'authed' });
 }
 
-/** True when a cycle's interval already covers this date. */
-export function cycleCovers(cycles: CycleDto[] | undefined, date: string): boolean {
-  return (cycles ?? []).some(
-    (c) => c.startDate <= date && (c.endDate === null || date <= c.endDate),
-  );
+/** True when a cycle already starts on this date — a lookup, not a rule. */
+export function isCycleStart(cycles: CycleDto[] | undefined, date: string): boolean {
+  return (cycles ?? []).some((c) => c.startDate === date);
 }
 
 export function useStartCycle() {
@@ -21,8 +19,10 @@ export function useStartCycle() {
     mutationFn: ({ startDate, today }: { startDate: string; today: string }) =>
       postCycleStart(startDate, today),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['cycles'] });
-      queryClient.invalidateQueries({ queryKey: ['logs'] });
+      // A new boundary changes every read built on cycles, not only the list.
+      for (const key of ['cycles', 'logs', 'dashboard', 'assessment', 'history', 'trends']) {
+        queryClient.invalidateQueries({ queryKey: [key] });
+      }
     },
   });
 }

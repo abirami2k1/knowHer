@@ -88,6 +88,16 @@ export interface DailyLogDto {
   symptoms: string[];
 }
 
+/**
+ * What `PUT /logs` answers: the saved day, and whether to ask "is this the start
+ * of your period?" (D3). The server decides when to ask, because that is a cycle
+ * rule; the client only asks. A cycle starts only when she says yes.
+ */
+export interface SavedLogDto {
+  log: DailyLogDto;
+  askPeriodStart: boolean;
+}
+
 // ── Cycles ───────────────────────────────────────────────────────────────
 
 /**

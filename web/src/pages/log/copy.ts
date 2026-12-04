@@ -11,9 +11,6 @@ export const FLOW_OPTIONS: Option<'none' | 'spotting' | 'light' | 'medium' | 'he
   { value: 'heavy', label: 'Heavy' },
 ];
 
-/** Flow levels that ask whether a period has started (spotting never does — D3). */
-export const PERIOD_FLOWS = ['light', 'medium', 'heavy'];
-
 export const MUCUS_OPTIONS: Option<'dry' | 'sticky' | 'watery' | 'eggwhite'>[] = [
   { value: 'dry', label: 'Dry', hint: 'Nothing to see or feel.' },
   { value: 'sticky', label: 'Sticky', hint: 'Tacky, crumbly, holds its shape.' },

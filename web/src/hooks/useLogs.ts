@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { DailyLogDto } from '@shared/types';
+import type { SavedLogDto } from '@shared/types';
 import { useAuth } from '@/hooks/useAuth';
 import { getLogs, putLog, type UpsertLogBody } from '@/lib/api/logs';
 import { isOffline, queueLog } from '@/lib/offline';
@@ -21,7 +21,7 @@ export function useDayLog(date: string) {
 }
 
 /** What a save turned into: accepted by the API, or held on this device. */
-export type SaveOutcome = { queued: false; log: DailyLogDto } | { queued: true };
+export type SaveOutcome = ({ queued: false } & SavedLogDto) | { queued: true };
 
 /**
  * Save a day. With no connection the day is queued on the device instead of
@@ -36,7 +36,7 @@ export function useSaveLog() {
   return useMutation({
     mutationFn: async (body: UpsertLogBody): Promise<SaveOutcome> => {
       try {
-        return { queued: false, log: await putLog(body) };
+        return { queued: false, ...(await putLog(body)) };
       } catch (error) {
         if (!isOffline(error)) throw error;
         await queueLog(body);

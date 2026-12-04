@@ -2,6 +2,7 @@ import { ArrowRight, CalendarDays, LineChart, PenLine, TrendingUp } from 'lucide
 import { Link } from 'react-router-dom';
 import { ExpectedOvulation } from '@/components/home/ExpectedOvulation';
 import { TodayCard } from '@/components/home/TodayCard';
+import { PeriodStartAction } from '@/components/log/PeriodStartAction';
 import { Card, Eyebrow } from '@/components/ui/Card';
 import { Loading, Skeleton, SkeletonCard } from '@/components/ui/Skeleton';
 import { lastFetchedDashboard, useDashboard } from '@/hooks/useDashboard';
@@ -88,6 +89,8 @@ export default function Home() {
           <ExpectedOvulation expected={shown.expectedOvulation} />
         </>
       )}
+
+      {dashboard.data && <PeriodStartAction offerLogLink />}
 
       <nav aria-label="Shortcuts" className="space-y-3">
         {SHORTCUTS.map(({ to, icon: Icon, title, body }) => (
