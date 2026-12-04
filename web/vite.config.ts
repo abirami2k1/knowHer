@@ -49,7 +49,13 @@ export default defineConfig(({ isSsrBuild }) => ({
           // prerendered HTML files, each with its own <head>; letting the worker
           // answer them with the shell would throw that away and serve a crawler
           // (and a social preview) the landing page's markup under every URL.
-          navigateFallbackAllowlist: [/^\/app/, /^\/login/, /^\/signup/, /^\/onboarding/],
+          navigateFallbackAllowlist: [
+            /^\/app/,
+            /^\/login/,
+            /^\/signup/,
+            /^\/forgot-password/,
+            /^\/onboarding/,
+          ],
         },
       }),
   ],

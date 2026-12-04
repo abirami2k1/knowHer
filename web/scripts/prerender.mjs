@@ -213,6 +213,7 @@ async function main() {
       'Disallow: /onboarding',
       'Disallow: /login',
       'Disallow: /signup',
+      'Disallow: /forgot-password',
       '',
       `Sitemap: ${SITE_URL}/sitemap.xml`,
       '',

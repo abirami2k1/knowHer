@@ -51,7 +51,7 @@ Frontend layering mirrors it: `pages/` → `hooks/` (React Query) → `lib/api/`
 
 **D7 — Roles in the database, not Cognito groups.** `User.role` (`user | author`). One place to check, no Cognito console coupling; `requireRole('author')` middleware reads the DB user attached by auth middleware.
 
-**D8 — Account deletion ordering.** 1) disable the Cognito user (can't log back in) → 2) delete all DB rows in one transaction → 3) delete the Cognito user. If step 3 fails, write a row to a tiny `PendingCognitoDeletion` table (added by migration in Task 12) retried on API boot and daily — no job framework needed; the account is already inert. Author accounts with published posts are blocked from deletion with clear copy until posts are removed or reassigned (schema `onDelete: Restrict`).
+**D8 — Account deletion ordering.** 1) disable the Cognito user (can't log back in) → 2) delete all DB rows in one transaction → 3) delete the Cognito user. If step 3 fails, write a row to a tiny `PendingCognitoDeletion` table (added by migration in Task 12) retried on API boot and daily — no job framework needed; the account is already inert. Step 2 also writes a `DeletedIdentity` row (sha256 of the Cognito sub, no health data) in the same transaction, because an access token stays verifiable for its lifetime after deletion; `requireAuth` refuses an unknown subject whose hash is there (401 `account_deleted`) instead of recreating an empty account, and the daily job prunes rows older than two days. Author accounts with published posts are blocked from deletion with clear copy until posts are removed or reassigned (schema `onDelete: Restrict`).
 
 ## 4. API surface
 

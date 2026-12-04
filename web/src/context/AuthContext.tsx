@@ -139,6 +139,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [requirePool],
   );
 
+  const requestPasswordReset = useCallback(
+    (address: string) =>
+      new Promise<void>((resolve, reject) => {
+        const user = new CognitoUser({ Username: address, Pool: requirePool() });
+        user.forgotPassword({
+          onSuccess: () => resolve(),
+          inputVerificationCode: () => resolve(),
+          onFailure: (error) =>
+            // Same answer whether or not the account exists: the reset form must
+            // not double as a way to find out who uses knowHer.
+            (error as { code?: string }).code === 'UserNotFoundException'
+              ? resolve()
+              : reject(error),
+        });
+      }),
+    [requirePool],
+  );
+
+  const confirmPasswordReset = useCallback(
+    (address: string, code: string, newPassword: string) =>
+      new Promise<void>((resolve, reject) => {
+        const user = new CognitoUser({ Username: address, Pool: requirePool() });
+        user.confirmPassword(code, newPassword, { onSuccess: () => resolve(), onFailure: reject });
+      }),
+    [requirePool],
+  );
+
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string) => {
+      const user = requirePool().getCurrentUser();
+      // getSession attaches the session to this user object; changePassword needs it.
+      const session = await getSession(user);
+      if (!user || !session) {
+        throw Object.assign(new Error('Not signed in'), { code: 'NotAuthorizedException' });
+      }
+      await new Promise<void>((resolve, reject) => {
+        user.changePassword(currentPassword, newPassword, (error) =>
+          error ? reject(error) : resolve(),
+        );
+      });
+    },
+    [requirePool],
+  );
+
   const signOut = useCallback(() => {
     pool?.getCurrentUser()?.signOut();
     setEmail(null);
@@ -146,8 +190,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [pool]);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, email, signUp, confirmSignUp, resendCode, signIn, signOut }),
-    [status, email, signUp, confirmSignUp, resendCode, signIn, signOut],
+    () => ({
+      status,
+      email,
+      signUp,
+      confirmSignUp,
+      resendCode,
+      signIn,
+      signOut,
+      requestPasswordReset,
+      confirmPasswordReset,
+      changePassword,
+    }),
+    [
+      status,
+      email,
+      signUp,
+      confirmSignUp,
+      resendCode,
+      signIn,
+      signOut,
+      requestPasswordReset,
+      confirmPasswordReset,
+      changePassword,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

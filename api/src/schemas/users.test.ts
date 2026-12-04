@@ -154,6 +154,14 @@ describe('onboardingSchema — the last-period date (5.1.2)', () => {
 });
 
 describe('updateProfileSchema', () => {
+  it('accepts null cycle lengths as "not sure" again, and still bounds real ones', () => {
+    expect(updateProfileSchema.parse({ avgCycleLength: null, avgPeriodLength: null })).toEqual({
+      avgCycleLength: null,
+      avgPeriodLength: null,
+    });
+    expect(updateProfileSchema.safeParse({ avgCycleLength: 10 }).success).toBe(false);
+  });
+
   it('accepts a single field', () => {
     expect(updateProfileSchema.parse({ trackingBBT: true })).toEqual({ trackingBBT: true });
   });

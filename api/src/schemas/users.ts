@@ -59,7 +59,12 @@ const profileFields = {
 
 /** PATCH /me — any subset of the profile, but never an empty request. */
 export const updateProfileSchema = z
-  .object(profileFields)
+  .object({
+    ...profileFields,
+    // null = back to "not sure", the same answer onboarding accepts by omission.
+    avgCycleLength: avgCycleLength.nullable(),
+    avgPeriodLength: avgPeriodLength.nullable(),
+  })
   .partial()
   .strict()
   .refine((body) => Object.keys(body).length > 0, 'Nothing to update');
