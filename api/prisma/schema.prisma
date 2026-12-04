@@ -128,7 +128,7 @@ model Cycle {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([userId, startDate])
+  @@unique([userId, startDate]) // one cycle per start date; also blocks a double-submitted start (15.0.7)
 }
 
 model DailyLog {

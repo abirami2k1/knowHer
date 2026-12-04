@@ -35,7 +35,7 @@ export interface EditPlan {
   update: { id: string; startDate: CalendarDate; length: number | null };
 }
 
-const DUPLICATE = () =>
+export const DUPLICATE = () =>
   new AppError(409, 'cycle_exists', 'A period is already recorded as starting that day');
 
 function lengthOf(startDate: CalendarDate, endDate: CalendarDate): number {

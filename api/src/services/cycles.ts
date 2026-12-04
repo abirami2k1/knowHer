@@ -1,10 +1,10 @@
 import type { CycleDto } from '../../../shared/types';
 import { assessCycle, type CycleAssessment, type CycleInput, type CycleLog } from '../domain/cycle';
 import type { Cycle, DailyLog } from '../generated/prisma/client';
-import { AppError } from '../lib/errors';
+import { AppError, isUniqueViolation } from '../lib/errors';
 import { daysBetween, toDbDate, toIsoDate, type CalendarDate } from '../lib/dates';
 import { prisma } from '../lib/prisma';
-import { planDelete, planEditStart, planStart, type Interval } from './cycle-intervals';
+import { DUPLICATE, planDelete, planEditStart, planStart, type Interval } from './cycle-intervals';
 
 /**
  * Cycles are intervals (D2): a cycle owns every day from its startDate up to the
@@ -153,6 +153,16 @@ async function refreshSnapshots(userId: string, ids: (string | null | undefined)
   }
 }
 
+/** Runs a boundary write, turning the unique-start refusal into the planner's own 409. */
+async function refuseDuplicateStart<T>(write: () => Promise<T>): Promise<T> {
+  try {
+    return await write();
+  } catch (error) {
+    if (isUniqueViolation(error)) throw DUPLICATE();
+    throw error;
+  }
+}
+
 /**
  * Record a period start (D3 — always an explicit user action, never inferred).
  * The arithmetic, including the backfill-into-history case, lives in
@@ -161,24 +171,29 @@ async function refreshSnapshots(userId: string, ids: (string | null | undefined)
 export async function startCycle(userId: string, startDate: CalendarDate): Promise<Cycle> {
   const plan = planStart(await intervalsFor(userId), startDate);
 
-  const created = await prisma.$transaction(async (tx) => {
-    if (plan.close) {
-      await tx.cycle.update({
-        where: { id: plan.close.id },
-        data: { endDate: toDbDate(plan.close.endDate), length: plan.close.length },
+  // The planner checked for a duplicate start, but outside the transaction: two
+  // taps in flight together both pass it. The unique (userId, startDate) index
+  // is what actually holds, and its refusal is the same friendly 409.
+  const created = await refuseDuplicateStart(() =>
+    prisma.$transaction(async (tx) => {
+      if (plan.close) {
+        await tx.cycle.update({
+          where: { id: plan.close.id },
+          data: { endDate: toDbDate(plan.close.endDate), length: plan.close.length },
+        });
+      }
+      return tx.cycle.create({
+        data: {
+          userId,
+          startDate: toDbDate(plan.create.startDate),
+          ...(plan.create.endDate && {
+            endDate: toDbDate(plan.create.endDate),
+            length: plan.create.length,
+          }),
+        },
       });
-    }
-    return tx.cycle.create({
-      data: {
-        userId,
-        startDate: toDbDate(plan.create.startDate),
-        ...(plan.create.endDate && {
-          endDate: toDbDate(plan.create.endDate),
-          length: plan.create.length,
-        }),
-      },
-    });
-  });
+    }),
+  );
 
   // Outside the transaction: snapshots are derived data, and a failure here must
   // not undo the boundary the user just recorded.
@@ -200,18 +215,20 @@ export async function editCycleStart(
 
   const plan = planEditStart(await intervalsFor(userId), cycleId, startDate);
 
-  const updated = await prisma.$transaction(async (tx) => {
-    if (plan.close) {
-      await tx.cycle.update({
-        where: { id: plan.close.id },
-        data: { endDate: toDbDate(plan.close.endDate), length: plan.close.length },
+  const updated = await refuseDuplicateStart(() =>
+    prisma.$transaction(async (tx) => {
+      if (plan.close) {
+        await tx.cycle.update({
+          where: { id: plan.close.id },
+          data: { endDate: toDbDate(plan.close.endDate), length: plan.close.length },
+        });
+      }
+      return tx.cycle.update({
+        where: { id: plan.update.id },
+        data: { startDate: toDbDate(plan.update.startDate), length: plan.update.length },
       });
-    }
-    return tx.cycle.update({
-      where: { id: plan.update.id },
-      data: { startDate: toDbDate(plan.update.startDate), length: plan.update.length },
-    });
-  });
+    }),
+  );
 
   await refreshSnapshots(userId, [plan.close?.id, updated.endDate ? updated.id : null]);
   return updated;
