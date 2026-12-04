@@ -12,7 +12,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Loading, SkeletonCard } from '@/components/ui/Skeleton';
 import { useStartCycle } from '@/hooks/useCycles';
 import { toBody, useLogDraft } from '@/hooks/useLogDraft';
-import { useDayLog, useSaveLog } from '@/hooks/useLogs';
+import { useDayLog, useDeclinePeriodStart, useSaveLog } from '@/hooks/useLogs';
 import { useMe } from '@/hooks/useMe';
 import { formatCalendarDate, todayIsoDate } from '@/lib/dates';
 import { friendlyError } from '@/lib/errors';
@@ -31,6 +31,7 @@ export default function Log() {
   const day = useDayLog(date);
   const save = useSaveLog();
   const startCycle = useStartCycle();
+  const decline = useDeclinePeriodStart();
   const { draft, set, toggleSymptom } = useLogDraft(day.log, date);
 
   async function onSave() {
@@ -59,6 +60,15 @@ export default function Log() {
       await startCycle.mutateAsync({ startDate: date, today: todayIsoDate() });
       setPromptOpen(false);
       toast.success('New cycle started.');
+    } catch (error) {
+      toast.error(friendlyError(error));
+    }
+  }
+
+  async function onDeclinePeriodStart() {
+    try {
+      await decline.mutateAsync(date);
+      setPromptOpen(false);
     } catch (error) {
       toast.error(friendlyError(error));
     }
@@ -121,8 +131,9 @@ export default function Log() {
       <PeriodStartPrompt
         open={promptOpen}
         date={date}
-        saving={startCycle.isPending}
+        saving={startCycle.isPending || decline.isPending}
         onConfirm={onConfirmPeriodStart}
+        onDecline={onDeclinePeriodStart}
         onDismiss={() => setPromptOpen(false)}
       />
     </section>

@@ -59,6 +59,8 @@ export interface CycleRules {
    *  cycle's own period, so no "did your period start?" question. Only gates a question —
    *  a cycle never starts without her yes. ← founder / Sivi */
   newPeriodMinDaysIntoCycle: number;
+  /** How far back Home looks for bleeding that may have been a period start nobody recorded. */
+  unexplainedBleedingLookbackDays: number;
 }
 
 export const CYCLE_RULES: Readonly<CycleRules> = Object.freeze({
@@ -89,6 +91,7 @@ export const CYCLE_RULES: Readonly<CycleRules> = Object.freeze({
   trendMinDaysPerPhase: 3,
 
   newPeriodMinDaysIntoCycle: 10,
+  unexplainedBleedingLookbackDays: 60,
 } satisfies CycleRules);
 
 /** Convenience for tests and callers that tweak one rule. */

@@ -86,6 +86,8 @@ export interface DailyLogDto {
   mood: string | null;
   energy: number | null;
   symptoms: string[];
+  /** She said this day's bleeding was not a period start, so it is not asked about again (D3). */
+  notPeriodStart: boolean;
 }
 
 /**
@@ -206,6 +208,11 @@ export interface DashboardDto {
   /** Her typical length, for drawing where today sits. Null with nothing to go on. */
   cycleLengthTypical: number | null;
   fallback: FallbackReason | null;
+  /**
+   * The earliest recent bleeding day that looks like a period start but that no
+   * cycle starts on and she has not answered for (D3 reconciliation), or null.
+   */
+  unexplainedBleeding: string | null;
 }
 
 // ── History ──────────────────────────────────────────────────────────────

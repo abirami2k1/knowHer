@@ -15,6 +15,8 @@ export interface UpsertLogBody {
   mood?: string | null;
   energy?: number | null;
   symptoms?: string[];
+  /** She said this day's bleeding was not a period start (D3). */
+  notPeriodStart?: boolean;
 }
 
 /** Save or edit a day (upsert by date). Also says whether to ask about a period start. */

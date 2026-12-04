@@ -3,6 +3,7 @@ import type { SavedLogDto } from '@shared/types';
 import { useAuth } from '@/hooks/useAuth';
 import { getLogs, putLog, type UpsertLogBody } from '@/lib/api/logs';
 import { refreshCycleReads } from '@/lib/cycle-reads';
+import { todayIsoDate } from '@/lib/dates';
 import { isOffline, queueLog } from '@/lib/offline';
 
 /** The logged days in a range, keyed so neighbouring ranges cache separately. */
@@ -19,6 +20,19 @@ export function useLogs(from: string, to: string) {
 export function useDayLog(date: string) {
   const query = useLogs(date, date);
   return { ...query, log: query.data?.[0] ?? null };
+}
+
+/**
+ * Record her "no — that wasn't a period start" for a day, so it is not asked
+ * about again. The rest of the day is left exactly as logged (the upsert only
+ * touches fields it is sent).
+ */
+export function useDeclinePeriodStart() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (date: string) => putLog({ date, today: todayIsoDate(), notPeriodStart: true }),
+    onSuccess: () => refreshCycleReads(queryClient),
+  });
 }
 
 /** What a save turned into: accepted by the API, or held on this device. */

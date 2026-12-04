@@ -41,6 +41,7 @@ export async function upsertLog(userId: string, input: UpsertLogInput): Promise<
     flow: saved.flow,
     previousDayFlow: previousDay?.flow ?? null,
     daysIntoCycle: cycle ? daysBetween(toIsoDate(cycle.startDate), date) : null,
+    declined: saved.notPeriodStart,
   });
 
   return { log: toDailyLogDto(saved), askPeriodStart };
@@ -77,5 +78,6 @@ export function toDailyLogDto(log: DailyLog): DailyLogDto {
     mood: log.mood,
     energy: log.energy,
     symptoms: log.symptoms,
+    notPeriodStart: log.notPeriodStart,
   };
 }

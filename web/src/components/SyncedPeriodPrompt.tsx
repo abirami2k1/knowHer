@@ -1,6 +1,7 @@
 import { toast } from 'sonner';
 import { PeriodStartPrompt } from '@/components/log/PeriodStartPrompt';
 import { useStartCycle } from '@/hooks/useCycles';
+import { useDeclinePeriodStart } from '@/hooks/useLogs';
 import { todayIsoDate } from '@/lib/dates';
 import { friendlyError } from '@/lib/errors';
 
@@ -17,6 +18,7 @@ export function SyncedPeriodPrompt({
   onSettled: () => void;
 }) {
   const startCycle = useStartCycle();
+  const decline = useDeclinePeriodStart();
 
   async function onConfirm() {
     if (!date) return;
@@ -29,12 +31,23 @@ export function SyncedPeriodPrompt({
     }
   }
 
+  async function onDecline() {
+    if (!date) return;
+    try {
+      await decline.mutateAsync(date);
+      onSettled();
+    } catch (error) {
+      toast.error(friendlyError(error));
+    }
+  }
+
   return (
     <PeriodStartPrompt
       open={date !== null}
       date={date ?? todayIsoDate()}
-      saving={startCycle.isPending}
+      saving={startCycle.isPending || decline.isPending}
       onConfirm={onConfirm}
+      onDecline={onDecline}
       onDismiss={onSettled}
     />
   );

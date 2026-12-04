@@ -6,6 +6,7 @@ const ctx = (over: Partial<PeriodStartContext>): PeriodStartContext => ({
   flow: 'medium',
   previousDayFlow: null,
   daysIntoCycle: 28,
+  declined: false,
   ...over,
 });
 
@@ -45,6 +46,10 @@ describe('shouldAskPeriodStart', () => {
     expect(shouldAskPeriodStart(ctx({ daysIntoCycle: 0 }))).toBe(false);
     expect(shouldAskPeriodStart(ctx({ daysIntoCycle: 9 }))).toBe(false);
     expect(shouldAskPeriodStart(ctx({ daysIntoCycle: 10 }))).toBe(true);
+  });
+
+  it('never asks again about a day she already said was not a period start', () => {
+    expect(shouldAskPeriodStart(ctx({ declined: true }))).toBe(false);
   });
 
   it('follows newPeriodMinDaysIntoCycle when it is retuned', () => {

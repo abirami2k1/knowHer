@@ -14,6 +14,8 @@ export interface PeriodStartContext {
   previousDayFlow: FlowLevel | null;
   /** Days since the start of the cycle covering this date (0 = its start day), or null if none does. */
   daysIntoCycle: number | null;
+  /** She already said this day was not a period start. */
+  declined: boolean;
 }
 
 /**
@@ -22,6 +24,7 @@ export interface PeriodStartContext {
  * It only ever *asks*: a cycle begins when she says yes, never because of this.
  * So the rule leans towards asking, and stays quiet only where the answer is
  * plainly no:
+ * - she already answered no for this day → never asked twice;
  * - no bleeding beyond spotting → nothing to ask about;
  * - yesterday was bleeding too → the same period carrying on;
  * - inside the opening days of the current cycle → that cycle's own period.
@@ -30,7 +33,7 @@ export function shouldAskPeriodStart(
   ctx: PeriodStartContext,
   rules: CycleRules = CYCLE_RULES,
 ): boolean {
-  if (!isPeriodFlow(ctx.flow)) return false;
+  if (ctx.declined || !isPeriodFlow(ctx.flow)) return false;
   if (isPeriodFlow(ctx.previousDayFlow)) return false;
   if (ctx.daysIntoCycle === null) return true;
   return ctx.daysIntoCycle >= rules.newPeriodMinDaysIntoCycle;
