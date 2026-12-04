@@ -29,5 +29,12 @@ export default defineConfig([
       'prefer-const': 'error',
     },
   },
+  {
+    // Build-time only: this module is rendered by scripts/prerender.mjs and
+    // never reaches the browser, so fast refresh has no opinion worth having
+    // about what it exports.
+    files: ['src/site/entry-server.tsx', 'scripts/**'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
   prettier,
 ]);

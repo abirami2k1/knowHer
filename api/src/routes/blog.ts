@@ -15,14 +15,19 @@ import {
 
 export const blogRouter = Router();
 
-// ── Readers: published posts only ────────────────────────────────────────────
+// ── Readers: published posts only, and public ────────────────────────────────
+//
+// No requireAuth: a published post is writing meant to be read, and the public
+// site is where someone meets Sivi before they ever make an account. The
+// `isPublished` filter lives in the service, so a draft is as invisible here as
+// it was before — an unpublished slug still answers 404, not 401.
 
-blogRouter.get('/blog', requireAuth, async (req, res) => {
+blogRouter.get('/blog', async (req, res) => {
   const { audience } = parseBody(blogQuerySchema, req.query);
   ok(res, await listPublishedPosts(audience));
 });
 
-blogRouter.get('/blog/:slug', requireAuth, async (req, res) => {
+blogRouter.get('/blog/:slug', async (req, res) => {
   const slug = parseBody(slugParam, req.params.slug);
   ok(res, await findPublishedPost(slug));
 });

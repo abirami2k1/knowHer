@@ -32,13 +32,13 @@ export default function Onboarding() {
     onSuccess: (profile) => {
       queryClient.setQueryData(['me'], profile);
       toast.success(`You're all set${profile.displayName ? `, ${profile.displayName}` : ''}.`);
-      navigate('/', { replace: true });
+      navigate('/app', { replace: true });
     },
     onError: (error: unknown) => toast.error(friendlyError(error)),
   });
 
   // 5.2.9: someone who has already finished never sees the flow again.
-  if (me.data?.onboardedAt) return <Navigate to="/" replace />;
+  if (me.data?.onboardedAt) return <Navigate to="/app" replace />;
 
   const { draft, step, set, toggleCondition, toggleGoal } = flow;
 

@@ -26,7 +26,7 @@ export default function SignUp() {
   const [passwordError, setPasswordError] = useState<string>();
   const [confirmError, setConfirmError] = useState<string>();
 
-  if (status === 'authed') return <Navigate to="/" replace />;
+  if (status === 'authed') return <Navigate to="/app" replace />;
 
   async function onDetails(event: FormEvent) {
     event.preventDefault();
@@ -61,7 +61,7 @@ export default function SignUp() {
       if (password) {
         await signIn(email.trim(), password);
         toast.success('You’re in. Welcome to knowHer.');
-        navigate('/', { replace: true });
+        navigate('/app', { replace: true });
       } else {
         toast.success('Email confirmed. Please sign in.');
         navigate('/login', { replace: true });

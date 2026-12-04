@@ -11,26 +11,23 @@ import {
   updatePost,
 } from '@/lib/api/content';
 
+// Reading is public (the API dropped requireAuth on these), so these three are
+// ungated: the same hooks serve the signed-in Learn tab and the public site,
+// and a stranger reading an article must not have to wait for a session that
+// will never arrive.
+
 export function useKnowledge() {
-  const { status } = useAuth();
-  return useQuery({ queryKey: ['knowledge'], queryFn: getKnowledge, enabled: status === 'authed' });
+  return useQuery({ queryKey: ['knowledge'], queryFn: getKnowledge });
 }
 
 export function useBlog(audience: 'user' | 'supporter') {
-  const { status } = useAuth();
-  return useQuery({
-    queryKey: ['blog', audience],
-    queryFn: () => getBlog(audience),
-    enabled: status === 'authed',
-  });
+  return useQuery({ queryKey: ['blog', audience], queryFn: () => getBlog(audience) });
 }
 
 export function useBlogPost(slug: string) {
-  const { status } = useAuth();
   return useQuery({
     queryKey: ['blog', 'post', slug],
     queryFn: () => getBlogPost(slug),
-    enabled: status === 'authed',
     retry: false, // a 404 is an answer, not a blip
   });
 }

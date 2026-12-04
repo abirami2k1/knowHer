@@ -10,25 +10,25 @@ import { formatCalendarDate, todayIsoDate } from '@/lib/dates';
 
 const SHORTCUTS = [
   {
-    to: '/log',
+    to: '/app/log',
     icon: PenLine,
     title: 'Log today',
     body: "Mood, energy, how you're feeling — and your temperature if you chart it.",
   },
   {
-    to: '/cycle',
+    to: '/app/cycle',
     icon: LineChart,
     title: 'Your chart',
     body: 'Temperatures, mucus and what they add up to — read after the fact, never predicted.',
   },
   {
-    to: '/history',
+    to: '/app/history',
     icon: CalendarDays,
     title: 'Your history',
     body: 'A calendar of the days you logged. Only what happened — nothing forecast.',
   },
   {
-    to: '/trends',
+    to: '/app/trends',
     icon: TrendingUp,
     title: 'Your patterns',
     body: 'Cycle length, energy and symptoms over time — what your own cycles have shown.',

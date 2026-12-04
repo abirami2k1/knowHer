@@ -45,7 +45,7 @@ export default function Cycle() {
           title="Your chart begins with your first period start"
           body="Log one from the daily log and it will appear here."
           action={
-            <Link to="/log" className="font-medium text-primary underline underline-offset-4">
+            <Link to="/app/log" className="font-medium text-primary underline underline-offset-4">
               Go to the daily log
             </Link>
           }

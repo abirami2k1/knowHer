@@ -17,11 +17,11 @@ type Section = (typeof SECTIONS)[number]['id'];
 const articleItems = (articles: KnowledgeArticleDto[], category: string): ContentItem[] =>
   articles
     .filter((a) => a.category === category)
-    .map((a) => ({ to: `/learn/article/${a.slug}`, title: a.title }));
+    .map((a) => ({ to: `/app/learn/article/${a.slug}`, title: a.title }));
 
 const postItems = (posts: BlogPostSummary[]): ContentItem[] =>
   posts.map((p) => ({
-    to: `/learn/post/${p.slug}`,
+    to: `/app/learn/post/${p.slug}`,
     title: p.title,
     meta: new Date(p.publishedAt).toLocaleDateString(undefined, {
       day: 'numeric',
@@ -76,7 +76,7 @@ export default function Learn() {
         {SECTIONS.map((s) => (
           <Link
             key={s.id}
-            to={`/learn?section=${s.id}`}
+            to={`/app/learn?section=${s.id}`}
             replace
             aria-current={s.id === section ? 'page' : undefined}
             className={`flex min-h-11 shrink-0 items-center rounded-pill px-4 text-sm font-medium transition-colors ${
