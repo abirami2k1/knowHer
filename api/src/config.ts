@@ -17,6 +17,20 @@ function envNumber(name: string, fallback: number): number {
   return value;
 }
 
+/**
+ * How many reverse proxies sit in front of the API (nginx in prod = 1). Unset or
+ * 0 = none (local dev). Only a hop count is accepted: `true` would trust any
+ * X-Forwarded-For a client cares to send, letting anyone pick their own
+ * rate-limit bucket.
+ */
+function envTrustProxy(): number | false {
+  const hops = envNumber('TRUST_PROXY', 0);
+  if (!Number.isInteger(hops) || hops < 0) {
+    throw new Error('Env TRUST_PROXY must be a whole number of proxy hops');
+  }
+  return hops === 0 ? false : hops;
+}
+
 /** All runtime configuration, read once from the environment. Never read process.env elsewhere. */
 export const CONFIG = {
   port: envNumber('PORT', 4000),
@@ -31,6 +45,10 @@ export const CONFIG = {
   /** Exact web-app origin allowed by CORS. No wildcard, ever (architecture §5b). */
   webOrigin: process.env.WEB_ORIGIN ?? 'http://localhost:5173',
   isProduction: process.env.NODE_ENV === 'production',
+  /** One log line per request (pattern, status, duration). Off under the test runner. */
+  logRequests: process.env.NODE_ENV !== 'test',
+  /** Proxy hops to trust for the client IP — without it, everyone behind nginx shares one bucket. */
+  trustProxy: envTrustProxy(),
   /** JSON bodies above this are rejected with 413 — daily logs are tiny. */
   jsonBodyLimit: '100kb',
   /** Baseline per-IP limit. Sign-up/login never touch the API (browser → Cognito). */

@@ -1,5 +1,6 @@
 import type { DashboardDto } from '../../../shared/types';
 import {
+  assessCycle,
   CYCLE_COPY,
   cycleStats,
   expectedOvulationDay,
@@ -9,7 +10,7 @@ import {
 } from '../domain/cycle';
 import type { User } from '../generated/prisma/client';
 import { addDays, daysBetween, toIsoDate, type CalendarDate } from '../lib/dates';
-import { assess, cycleCovering, logsForCycle, toEngineInput } from './cycles';
+import { cycleCovering, logsForCycle, toEngineInput } from './cycles';
 import { unexplainedBleeding } from './reconcile';
 import { completedCycles } from './trends';
 
@@ -21,18 +22,20 @@ import { completedCycles } from './trends';
  * never decides what day it is for her.
  */
 export async function buildDashboard(user: User, today: CalendarDate): Promise<DashboardDto> {
-  const cycle = await cycleCovering(user.id, today);
-
-  // Closed cycles only: a running cycle has no length to average. Counted the
-  // same way Trends counts them, summaries of pruned cycles included (D4).
-  const closed = await completedCycles(user.id);
+  // Independent reads, so they go out together rather than one after another.
+  // Closed cycles only for the stats: a running cycle has no length to average.
+  // Counted the same way Trends counts them, summaries of pruned cycles included (D4).
+  const [cycle, closed, unexplained] = await Promise.all([
+    cycleCovering(user.id, today),
+    completedCycles(user.id),
+    unexplainedBleeding(user.id, today),
+  ]);
   const stats = cycleStats(closed.map((c) => c.length));
   const expected = expectedOvulationDay({ stats, selfReportedAvg: user.avgCycleLength });
 
   // Her typical length, for the UI to draw against. Own history first, then what
   // she told us at onboarding; null rather than a stand-in number.
   const cycleLengthTypical = stats.n >= 1 ? Math.round(stats.mean) : (user.avgCycleLength ?? null);
-  const unexplained = await unexplainedBleeding(user.id, today);
 
   if (!cycle) {
     return {
@@ -51,8 +54,10 @@ export async function buildDashboard(user: User, today: CalendarDate): Promise<D
 
   const todayCycleDay = daysBetween(toIsoDate(cycle.startDate), today) + 1;
   const fallback = isFallback({ stats, todayCycleDay, hasCurrentCycle: true });
-  const assessment = await assess(user.id, cycle, today);
-  const logs = toEngineInput(cycle, await logsForCycle(user.id, cycle), today).logs;
+  // One load of the cycle's logs serves both the assessment and the phase.
+  const input = toEngineInput(cycle, await logsForCycle(user.id, cycle), today);
+  const assessment = assessCycle(input);
+  const { logs } = input;
 
   const phase = resolvePhase({ assessment, todayCycleDay, logs, expected, fallback });
 

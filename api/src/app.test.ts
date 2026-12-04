@@ -71,3 +71,24 @@ describe('hardening', () => {
     expect(res.headers.get('ratelimit')).toBeTruthy();
   });
 });
+
+describe('behind a reverse proxy', () => {
+  const remaining = (res: Response) => /r=(\d+)/.exec(res.headers.get('ratelimit') ?? '')?.[1];
+
+  it('counts clients separately once the proxy hop is trusted', async () => {
+    const proxied = createApp({ trustProxy: 1 });
+    const srv = await new Promise<Server>((resolve) => {
+      const s = proxied.listen(0, () => resolve(s));
+    });
+    const url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/health`;
+    const from = (ip: string) => fetch(url, { headers: { 'X-Forwarded-For': ip } });
+    try {
+      await from('203.0.113.1');
+      const secondFromA = await from('203.0.113.1');
+      const firstFromB = await from('203.0.113.2');
+      expect(Number(remaining(firstFromB))).toBe(Number(remaining(secondFromA)) + 1);
+    } finally {
+      await new Promise<void>((resolve) => srv.close(() => resolve()));
+    }
+  });
+});

@@ -318,6 +318,19 @@ Legend for status: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ---
 
+## Task 17 — BACKEND HARDENING (Phase C of `NEXT-PHASES.md`, safe items approved 2026-12-04)
+
+- [x] **17.0.1** `[api]` **Rate limit behind nginx.** `trust proxy` from env, so clients behind the proxy get their own buckets. AC: two clients behind the proxy are counted separately.
+- [x] **17.0.2** `[api]` **No DB write on every request.** Done with 16.0.4: `requireAuth` finds first and creates only on a miss.
+- [x] **17.0.3** `[api]` **Dashboard does duplicate work.** Load the cycle's logs once; run independent queries in parallel. AC: same response, fewer sequential queries.
+- [x] **17.0.4** `[api]` **Background jobs safe with more than one instance.** A Postgres advisory lock per sweep, so a second API instance cannot double-send nudges. AC: two sweeps at once → one runs.
+- [x] **17.0.5** `[api]` **Operational basics.** Request logging (method, route pattern, status, duration — never bodies or query values), graceful SIGTERM shutdown with Prisma disconnect, `/health` that checks the database. AC: as stated.
+- [x] **17.0.6** `[test]` **`/web` test runner.** Vitest; cover the offline queue, `useLogDraft`/`toBody`, `lib/month`, `lib/dates`; add to CI. AC: green locally and in CI.
+- [x] **17.0.7** `[test]` **Database-backed tests.** Postgres service in CI; integration tests for `startCycle`, `editCycleStart`, `deleteCycle`, `upsertLog` snapshot refresh. AC: green locally and in CI.
+> Not taken yet: C.4 `GET /today` (NEW — needs approval), C.7 Sentry (founder DSNs), C.10 `rulesVersion` / `CycleSummary.isAnovulatory` (founder / Sivi decision), C.11 deploy (AWS resources).
+
+---
+
 ## CROSS-CUTTING (verify continuously, not a phase)
 - [ ] Health-safety rules honored everywhere (no diagnosis, retrospective ovulation only, no "safe" signal, calm anovulatory). 
 - [ ] Cycle rules stay ONLY in `domain/cycle/` (volatility separation intact).

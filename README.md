@@ -32,19 +32,21 @@ Frontend (`/web`):
 | `npm run build`   | Production build                                                           |
 | `npm run lint`    | Lint                                                                       |
 | `npm run preview` | Serve the production build (PWA + service worker) at http://localhost:4173 |
+| `npm test`        | Unit tests (Vitest)                                                        |
 
 Backend (`/api`):
 
-| Command                  | What it does                           |
-| ------------------------ | -------------------------------------- |
-| `npm run dev`            | Dev server at http://localhost:4000    |
-| `npm run build`          | Compile TypeScript                     |
-| `npm run lint`           | Lint                                   |
-| `npm test`               | Unit + integration tests (Vitest)      |
-| `npm run migrate:dev`    | Create/apply a migration (development) |
-| `npm run migrate:deploy` | Apply migrations (production)          |
-| `npm run migrate:status` | Check migrations are in sync           |
-| `npm run generate`       | Regenerate the Prisma client           |
+| Command                  | What it does                            |
+| ------------------------ | --------------------------------------- |
+| `npm run dev`            | Dev server at http://localhost:4000     |
+| `npm run build`          | Compile TypeScript                      |
+| `npm run lint`           | Lint                                    |
+| `npm test`               | Unit + HTTP tests (Vitest), no database |
+| `npm run test:db`        | Database tests — local Postgres only    |
+| `npm run migrate:dev`    | Create/apply a migration (development)  |
+| `npm run migrate:deploy` | Apply migrations (production)           |
+| `npm run migrate:status` | Check migrations are in sync            |
+| `npm run generate`       | Regenerate the Prisma client            |
 
 ## Environment
 
