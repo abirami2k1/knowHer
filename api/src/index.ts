@@ -1,14 +1,33 @@
 import { createApp } from './app';
 import { CONFIG } from './config';
 import { JOB_LOCKS, withJobLock } from './lib/job-lock';
+import { prisma } from './lib/prisma';
 import { retryPendingDeletions } from './services/account';
 import { liveSweepDeps, sendDueNudges } from './services/push';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-createApp().listen(CONFIG.port, () => {
+const server = createApp().listen(CONFIG.port, () => {
   console.log(`knowHer API listening on http://localhost:${CONFIG.port}`);
 });
+
+/**
+ * On SIGTERM (systemd stop, a deploy) finish the requests in flight, then close
+ * the database pool, instead of cutting a log save off halfway. A request that
+ * hangs cannot hold the shutdown hostage: ten seconds, then out.
+ */
+function shutdown(signal: string) {
+  console.log(`${signal} received — closing`);
+  setTimeout(() => process.exit(1), 10_000).unref();
+  server.close(() => {
+    prisma
+      .$disconnect()
+      .catch(() => undefined)
+      .finally(() => process.exit(0));
+  });
+}
+process.once('SIGTERM', () => shutdown('SIGTERM'));
+process.once('SIGINT', () => shutdown('SIGINT'));
 
 /**
  * D8: finish Cognito deletions that failed after an account's data was already

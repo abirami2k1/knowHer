@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { CONFIG } from './config';
 import { fail } from './lib/respond';
 import { errorHandler, notFoundHandler } from './middleware/error-handler';
+import { requestLog } from './middleware/request-log';
 import { accountRouter } from './routes/account';
 import { assessmentRouter } from './routes/assessment';
 import { blogRouter } from './routes/blog';
@@ -23,7 +24,7 @@ import { trendsRouter } from './routes/trends';
  * Builds the Express app without binding a port, so tests can mount it
  * and `index.ts` stays a thin bootstrap.
  *
- * Middleware order matters: security headers → CORS → rate limit → body parsing
+ * Middleware order matters: request log → security headers → CORS → rate limit → body parsing
  * → routes → 404 → error envelope.
  */
 export function createApp({
@@ -36,6 +37,7 @@ export function createApp({
   // counts each woman separately instead of all of them as one.
   app.set('trust proxy', trustProxy);
 
+  if (CONFIG.logRequests) app.use(requestLog());
   app.use(helmet());
   // Array form: a request from any other origin gets NO CORS headers at all.
   app.use(cors({ origin: [CONFIG.webOrigin] }));

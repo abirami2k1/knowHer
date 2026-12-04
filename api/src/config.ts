@@ -45,6 +45,8 @@ export const CONFIG = {
   /** Exact web-app origin allowed by CORS. No wildcard, ever (architecture §5b). */
   webOrigin: process.env.WEB_ORIGIN ?? 'http://localhost:5173',
   isProduction: process.env.NODE_ENV === 'production',
+  /** One log line per request (pattern, status, duration). Off under the test runner. */
+  logRequests: process.env.NODE_ENV !== 'test',
   /** Proxy hops to trust for the client IP — without it, everyone behind nginx shares one bucket. */
   trustProxy: envTrustProxy(),
   /** JSON bodies above this are rejected with 413 — daily logs are tiny. */
