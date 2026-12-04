@@ -15,6 +15,7 @@ const TITLES: Record<string, string> = {
   '/learn': 'Learn — cycle basics and Sivi’s writing',
   '/login': 'Sign in',
   '/signup': 'Create your account',
+  '/forgot-password': 'Reset your password',
   '/onboarding': 'Welcome',
 
   // The app

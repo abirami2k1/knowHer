@@ -311,7 +311,7 @@ Legend for status: `[ ]` todo · `[~]` in progress · `[x]` done
 ## Task 16 — ACCOUNT GAPS (Phase B of `NEXT-PHASES.md`, approved 2026-12-04)
 
 - [x] **16.0.1** `[api][web]` **Edit profile.** `PATCH /me` existed with no UI. Profile gets an editor for name, age band, conditions, goals, typical cycle / period length (clearable back to "not sure") and the BBT / mucus tracking switches. AC: turning on temperature tracking makes the BBT fields appear in the log.
-- [ ] **16.0.2** `[web]` **Forgot password.** Cognito `forgotPassword` + `confirmPassword`, linked from Login. AC: reset by emailed code works end to end.
+- [~] **16.0.2** `[web]` **Forgot password.** Cognito `forgotPassword` + `confirmPassword`, linked from Login. AC: reset by emailed code works end to end.
 - [ ] **16.0.3** `[web]` **Change password** while signed in (NEW — approved with the phase). AC: old password required; new one works at next sign-in.
 - [ ] **16.0.4** `[api]` **Recreated empty user after deletion.** A still-valid token used seconds after deletion must not recreate an empty `User` row. AC: requests from a deleted account's token are refused, not silently re-onboarded.
 > B.4 (Cognito deletion) is 12.0.3, still blocked on the founder's IAM credentials — not duplicated here.

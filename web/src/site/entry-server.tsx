@@ -37,6 +37,9 @@ const ANONYMOUS: AuthContextValue = {
   resendCode: async () => undefined,
   signIn: async () => undefined,
   signOut: () => undefined,
+  requestPasswordReset: async () => undefined,
+  confirmPasswordReset: async () => undefined,
+  changePassword: async () => undefined,
 };
 
 const PAGES = {

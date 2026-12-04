@@ -67,6 +67,14 @@ export default function Login() {
           <Button type="submit" loading={busy || status === 'loading'}>
             Sign in
           </Button>
+          <p className="text-center text-sm">
+            <Link
+              to="/forgot-password"
+              className="font-medium text-primary underline-offset-2 hover:underline"
+            >
+              Forgot your password?
+            </Link>
+          </p>
           <p className="text-center text-sm text-muted">
             New here?{' '}
             <Link

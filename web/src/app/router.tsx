@@ -7,6 +7,7 @@ import AdminPosts from '@/pages/admin/AdminPosts';
 import EditPost from '@/pages/admin/EditPost';
 import Login from '@/pages/auth/Login';
 import SignUp from '@/pages/auth/SignUp';
+import ForgotPassword from '@/pages/auth/ForgotPassword';
 import Cycle from '@/pages/Cycle';
 import History from '@/pages/History';
 import Home from '@/pages/Home';
@@ -36,7 +37,7 @@ import PublicReader from '@/site/pages/PublicReader';
  * start_url points at /app, so an installed knowHer opens the product, not the
  * marketing page.
  *
- * /login, /signup and /onboarding sit outside both shells: they are doorways,
+ * /login, /signup, /forgot-password and /onboarding sit outside both shells: they are doorways,
  * and neither a site header nor a bottom nav belongs on them.
  */
 export const router = createBrowserRouter([
@@ -57,6 +58,7 @@ export const router = createBrowserRouter([
 
       { path: '/login', element: <Login /> },
       { path: '/signup', element: <SignUp /> },
+      { path: '/forgot-password', element: <ForgotPassword /> },
 
       {
         element: <RequireAuth />,
