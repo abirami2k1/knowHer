@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { ChangePasswordSheet } from '@/components/profile/ChangePasswordSheet';
 import { DailyNudge } from '@/components/profile/DailyNudge';
 import { EditProfileSheet } from '@/components/profile/EditProfileSheet';
 import { YourData } from '@/components/profile/YourData';
@@ -17,6 +18,7 @@ export default function Profile() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
 
   function leave(message: string) {
     signOut();
@@ -91,9 +93,15 @@ export default function Profile() {
 
       <YourData onDeleted={onDeleted} />
 
-      <Button variant="secondary" onClick={onSignOut}>
-        Sign out
-      </Button>
+      <div className="space-y-3">
+        <Button variant="ghost" onClick={() => setChangingPassword(true)}>
+          Change password
+        </Button>
+        <Button variant="secondary" onClick={onSignOut}>
+          Sign out
+        </Button>
+      </div>
+      <ChangePasswordSheet open={changingPassword} onClose={() => setChangingPassword(false)} />
     </section>
   );
 }

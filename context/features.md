@@ -9,6 +9,7 @@ Status: ✅ in MVP · 🕓 future · ⚠️ has open decisions.
 - ✅ Project scaffolding (web + api, mobile-first shell, brand tokens)
 - ✅ Database schema + migrations
 - ✅ Auth via AWS Cognito (sign up, login, protected routes, logout)
+- ✅ Forgot password (emailed code) and change password while signed in — added 2026-12-04 with Phase B; change password was not in the original scope
 - ✅ App shell: bottom nav (Home · Log · Learn · Profile), routing, PWA setup
 
 ## 2. Onboarding
