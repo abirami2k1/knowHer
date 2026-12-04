@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SavedLogDto } from '@shared/types';
 import { useAuth } from '@/hooks/useAuth';
 import { getLogs, putLog, type UpsertLogBody } from '@/lib/api/logs';
+import { refreshCycleReads } from '@/lib/cycle-reads';
 import { isOffline, queueLog } from '@/lib/offline';
 
 /** The logged days in a range, keyed so neighbouring ranges cache separately. */
@@ -43,6 +44,9 @@ export function useSaveLog() {
         return { queued: true };
       }
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['logs'] }),
+    // A queued day changed nothing on the server yet; the sync refreshes everything when it lands.
+    onSuccess: (outcome) => {
+      if (!outcome.queued) refreshCycleReads(queryClient);
+    },
   });
 }

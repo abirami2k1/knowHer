@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CycleDto } from '@shared/types';
 import { useAuth } from '@/hooks/useAuth';
+import { refreshCycleReads } from '@/lib/cycle-reads';
 import { deleteCycle, getCycles, patchCycleStart, postCycleStart } from '@/lib/api/cycles';
 
 export function useCycles() {
@@ -16,11 +17,7 @@ export function isCycleStart(cycles: CycleDto[] | undefined, date: string): bool
 /** A boundary change alters every read built on cycles, not only the list. */
 function useRefreshCycleReads() {
   const queryClient = useQueryClient();
-  return () => {
-    for (const key of ['cycles', 'logs', 'dashboard', 'assessment', 'history', 'trends']) {
-      queryClient.invalidateQueries({ queryKey: [key] });
-    }
-  };
+  return () => refreshCycleReads(queryClient);
 }
 
 export function useStartCycle() {
