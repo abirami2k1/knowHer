@@ -326,7 +326,7 @@ Legend for status: `[ ]` todo · `[~]` in progress · `[x]` done
 - [x] **17.0.4** `[api]` **Background jobs safe with more than one instance.** A Postgres advisory lock per sweep, so a second API instance cannot double-send nudges. AC: two sweeps at once → one runs.
 - [x] **17.0.5** `[api]` **Operational basics.** Request logging (method, route pattern, status, duration — never bodies or query values), graceful SIGTERM shutdown with Prisma disconnect, `/health` that checks the database. AC: as stated.
 - [x] **17.0.6** `[test]` **`/web` test runner.** Vitest; cover the offline queue, `useLogDraft`/`toBody`, `lib/month`, `lib/dates`; add to CI. AC: green locally and in CI.
-- [ ] **17.0.7** `[test]` **Database-backed tests.** Postgres service in CI; integration tests for `startCycle`, `editCycleStart`, `deleteCycle`, `upsertLog` snapshot refresh. AC: green locally and in CI.
+- [x] **17.0.7** `[test]` **Database-backed tests.** Postgres service in CI; integration tests for `startCycle`, `editCycleStart`, `deleteCycle`, `upsertLog` snapshot refresh. AC: green locally and in CI.
 > Not taken yet: C.4 `GET /today` (NEW — needs approval), C.7 Sentry (founder DSNs), C.10 `rulesVersion` / `CycleSummary.isAnovulatory` (founder / Sivi decision), C.11 deploy (AWS resources).
 
 ---
