@@ -1,5 +1,6 @@
 import { createApp } from './app';
 import { CONFIG } from './config';
+import { JOB_LOCKS, withJobLock } from './lib/job-lock';
 import { retryPendingDeletions } from './services/account';
 import { liveSweepDeps, sendDueNudges } from './services/push';
 
@@ -15,12 +16,14 @@ createApp().listen(CONFIG.port, () => {
  * (no identifiers) and never takes the API down.
  */
 function retryDeletions() {
-  retryPendingDeletions().catch((error: unknown) => {
-    console.error(
-      'cognito deletion retry failed:',
-      error instanceof Error ? error.name : 'unknown',
-    );
-  });
+  withJobLock(JOB_LOCKS.deletionRetry, 5 * 60 * 1000, () => retryPendingDeletions()).catch(
+    (error: unknown) => {
+      console.error(
+        'cognito deletion retry failed:',
+        error instanceof Error ? error.name : 'unknown',
+      );
+    },
+  );
 }
 retryDeletions();
 setInterval(retryDeletions, DAY_MS).unref();
@@ -35,8 +38,13 @@ setInterval(retryDeletions, DAY_MS).unref();
  */
 if (CONFIG.pushConfigured) {
   const sweep = () => {
-    sendDueNudges(new Date(), liveSweepDeps())
-      .then(({ sent, dropped, failed }) => {
+    // Under the lock, so a second instance skips this minute instead of double-sending.
+    withJobLock(JOB_LOCKS.nudgeSweep, CONFIG.nudgeSweepMs - 5_000, () =>
+      sendDueNudges(new Date(), liveSweepDeps()),
+    )
+      .then((outcome) => {
+        if (!outcome.ran) return;
+        const { sent, dropped, failed } = outcome.result;
         if (sent || dropped || failed)
           console.log(`nudge sweep: ${sent} sent, ${failed} failed, ${dropped} dropped`);
       })
