@@ -21,8 +21,8 @@ Last updated: 2026-12-04
 ---
 
 ## Currently working on
-- Task: **Task 16** — account gaps (Phase B). All items built; 16.0.2 / 16.0.3 await the founder's real email reset and password change.
-- Branch: `feature/account-gaps`, cut from `feature/period-start` (Task 15), which was cut from `feature/public-website` — none merged to main yet. Tasks 1–13 are merged and pushed.
+- Task: **Task 17** — backend hardening (Phase C safe items). Last finished: 17.0.1.
+- Branch: `feature/backend-hardening` ← `feature/account-gaps` (Task 16) ← `feature/period-start` (Task 15) ← `feature/public-website` — none merged to main yet. Tasks 1–13 are merged and pushed.
 - Notes: the site needs `VITE_SITE_URL` set to the real domain at deploy time, and CloudFront needs the two rules in README → "Hosting". Without them canonical URLs point at a placeholder and `/method` 404s.
 - Notes: the VAPID pair was generated on 2026-10-15 and lives in `api/.env` only — the private key is not in the repo and is still needed as a prod deploy secret. 12.0.3 awaits IAM credentials; 11.0.6, 4.4.0 and 1.2.7 remain open.
 
@@ -43,6 +43,7 @@ Last updated: 2026-12-04
 - [~] Task 14 — Public website (14.0.1–14.0.7 done; 14.0.8 rebuild-on-publish and 14.0.9 desktop app layout open)
 - [x] Task 15 — Repair the core loop (all items built; founder browser pass pending)
 - [~] Task 16 — Account gaps (all built; 16.0.2 / 16.0.3 await a real email reset and password change by the founder)
+- [~] Task 17 — Backend hardening (Phase C safe items)
 
 ---
 
@@ -203,6 +204,7 @@ _(Add Task 13+ items here as you reach them — pull them from TASKLIST.md.)_
 
 ## Change log
 > One line per completed item or notable decision. Newest at top.
+- 2026-12-04 — **17.0.1 done: rate limit behind nginx (C.1).** New `TRUST_PROXY` env (`CONFIG.trustProxy`): a whole number of proxy hops, 1 behind nginx, unset locally; `true` is deliberately not accepted, since it would trust any X-Forwarded-For a client sends and let anyone choose their own bucket. `createApp` sets `trust proxy` from it (injectable for tests). Before, every request behind nginx came from the proxy's address, so all users shared one 300-per-15-minute bucket. Test: with one hop trusted, two clients get separate counts. .env.example documents it (**prod deploy must set TRUST_PROXY=1**). 243 api tests. 17.0.2 (no DB write per request) was already done in 16.0.4.
 - 2026-12-04 — **16.0.4 done: a deleted account cannot be recreated by its old token.** **Schema change** — migration `deleted_identity` adds `DeletedIdentity { subHash @id, deletedAt }` (sha256 of the Cognito sub, never the sub, no health data). `deleteAccount`'s row deletion now writes it in the same transaction as the user delete. `findOrCreateUserByCognitoSub` finds first (nearly every request — also one write fewer per request than the old always-upsert, part of Phase C.2), and only for an unknown subject checks the hash: present → 401 `account_deleted`, never a new empty account. The daily retry job prunes hashes older than two days (past Cognito's 24 h maximum token lifetime). D8 updated. 242 api tests. DB smoke (Cognito faked — no IAM credentials here; row deletion mirrors the real dependency): delete → 0 user / 0 cycle rows; old token → 401, still 0 rows; a new subject still gets an account; a 3-day-old hash is pruned.
 - 2026-12-04 — **16.0.3 built: change password** (a NEW feature, approved with Phase B and recorded in features.md §1). `AuthContext.changePassword` loads the session onto the current Cognito user first (the SDK's `changePassword` needs it) and proves the current password. `ChangePasswordSheet` in Profile (current, new, new again); a refused current password says so plainly instead of the sign-in form's 'email and password don't match'. **Needs the founder** to change it and sign in with the new one — [~] until then.
 - 2026-12-04 — **16.0.2 built: forgot password.** `AuthContext` gained `requestPasswordReset` (Cognito `forgotPassword`) and `confirmPasswordReset` (`confirmPassword`). **An unknown email resolves like a known one** and the toast is worded for both ('If that email has an account, a code is on its way'), so the form cannot be used to find out who has a knowHer account. `/forgot-password` page (email → code + new password twice), linked from Login; added to the router, page titles, the service worker's navigation allowlist, robots.txt (Disallow) and the prerender's anonymous auth stub. Lint + build clean, route serves 200. **Needs the founder end to end** (a real emailed code) — stays [~] until then.

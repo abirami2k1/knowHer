@@ -26,9 +26,15 @@ import { trendsRouter } from './routes/trends';
  * Middleware order matters: security headers → CORS → rate limit → body parsing
  * → routes → 404 → error envelope.
  */
-export function createApp() {
+export function createApp({
+  trustProxy = CONFIG.trustProxy,
+}: { trustProxy?: number | false } = {}) {
   const app = express();
   app.disable('x-powered-by');
+  // Behind nginx every request arrives from the proxy's address. Trusting the
+  // configured number of hops makes req.ip the real client, so the rate limit
+  // counts each woman separately instead of all of them as one.
+  app.set('trust proxy', trustProxy);
 
   app.use(helmet());
   // Array form: a request from any other origin gets NO CORS headers at all.
