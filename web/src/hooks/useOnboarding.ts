@@ -49,7 +49,7 @@ type Action =
   | { type: 'toggleGoal'; value: Goal };
 
 /** Selecting a real condition drops "none"/"unsure", and vice versa (the API refuses the mix). */
-function toggleCondition(conditions: Condition[], value: Condition): Condition[] {
+export function toggleCondition(conditions: Condition[], value: Condition): Condition[] {
   if (conditions.includes(value)) return conditions.filter((c) => c !== value);
   if (EXCLUSIVE_CONDITIONS.includes(value)) return [value];
   return [...conditions.filter((c) => !EXCLUSIVE_CONDITIONS.includes(c)), value];

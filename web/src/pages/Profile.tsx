@@ -1,7 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { DailyNudge } from '@/components/profile/DailyNudge';
+import { EditProfileSheet } from '@/components/profile/EditProfileSheet';
 import { YourData } from '@/components/profile/YourData';
 import { Button } from '@/components/ui/Button';
 import { Card, Eyebrow } from '@/components/ui/Card';
@@ -14,6 +16,7 @@ export default function Profile() {
   const me = useMe();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const [editing, setEditing] = useState(false);
 
   function leave(message: string) {
     signOut();
@@ -39,6 +42,7 @@ export default function Profile() {
           : (me.data.displayName ?? 'Not set yet'),
     ],
     ['Charting', trackingLabel(me.data?.trackingBBT, me.data?.trackingMucus)],
+    ['Typical cycle', me.data?.avgCycleLength ? `${me.data.avgCycleLength} days` : 'Not sure yet'],
     ['Role', me.data?.role ?? '—'],
   ];
 
@@ -62,7 +66,17 @@ export default function Profile() {
             </div>
           ))}
         </dl>
+        {me.data && (
+          <div className="border-t border-line p-3">
+            <Button variant="ghost" onClick={() => setEditing(true)}>
+              Edit profile
+            </Button>
+          </div>
+        )}
       </Card>
+      {me.data && (
+        <EditProfileSheet open={editing} profile={me.data} onClose={() => setEditing(false)} />
+      )}
 
       {me.data?.role === 'author' && (
         <Link
