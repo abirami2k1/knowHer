@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { DailyLogDto } from '@shared/types';
+import type { SavedLogDto } from '@shared/types';
 import { useAuth } from '@/hooks/useAuth';
 import { getLogs, putLog, type UpsertLogBody } from '@/lib/api/logs';
+import { refreshCycleReads } from '@/lib/cycle-reads';
+import { todayIsoDate } from '@/lib/dates';
 import { isOffline, queueLog } from '@/lib/offline';
 
 /** The logged days in a range, keyed so neighbouring ranges cache separately. */
@@ -20,8 +22,21 @@ export function useDayLog(date: string) {
   return { ...query, log: query.data?.[0] ?? null };
 }
 
+/**
+ * Record her "no — that wasn't a period start" for a day, so it is not asked
+ * about again. The rest of the day is left exactly as logged (the upsert only
+ * touches fields it is sent).
+ */
+export function useDeclinePeriodStart() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (date: string) => putLog({ date, today: todayIsoDate(), notPeriodStart: true }),
+    onSuccess: () => refreshCycleReads(queryClient),
+  });
+}
+
 /** What a save turned into: accepted by the API, or held on this device. */
-export type SaveOutcome = { queued: false; log: DailyLogDto } | { queued: true };
+export type SaveOutcome = ({ queued: false } & SavedLogDto) | { queued: true };
 
 /**
  * Save a day. With no connection the day is queued on the device instead of
@@ -36,13 +51,16 @@ export function useSaveLog() {
   return useMutation({
     mutationFn: async (body: UpsertLogBody): Promise<SaveOutcome> => {
       try {
-        return { queued: false, log: await putLog(body) };
+        return { queued: false, ...(await putLog(body)) };
       } catch (error) {
         if (!isOffline(error)) throw error;
         await queueLog(body);
         return { queued: true };
       }
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['logs'] }),
+    // A queued day changed nothing on the server yet; the sync refreshes everything when it lands.
+    onSuccess: (outcome) => {
+      if (!outcome.queued) refreshCycleReads(queryClient);
+    },
   });
 }

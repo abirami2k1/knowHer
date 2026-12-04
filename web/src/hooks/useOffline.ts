@@ -26,6 +26,10 @@ export interface OfflineState {
   isOnline: boolean;
   /** Days written on this device that the API has not accepted yet. */
   pending: number;
+  /** A synced day to ask "did your period start?" about, or null. */
+  periodQuestion: string | null;
+  /** Done with the current question — answered either way. Moves on to the next, if any. */
+  settlePeriodQuestion: () => void;
 }
 
 /**
@@ -38,13 +42,22 @@ export function useOffline(): OfflineState {
   const queryClient = useQueryClient();
   const isOnline = useIsOnline();
   const [pending, setPending] = useState(0);
+  // Asked once each, in the order the days happened — the question the Log page
+  // would have asked had she been online when she saved them.
+  const [questions, setQuestions] = useState<string[]>([]);
 
   const sync = useCallback(async () => {
     try {
       setPending((await pendingLogs()).length);
       if (status !== 'authed' || !navigator.onLine) return;
 
-      const { sent, rejected } = await replayQueue();
+      const { sent, rejected, askPeriodStart } = await replayQueue();
+      if (askPeriodStart.length) {
+        setQuestions((current) => [
+          ...current,
+          ...askPeriodStart.filter((d) => !current.includes(d)),
+        ]);
+      }
       if (sent) {
         await queryClient.invalidateQueries();
         toast.success(sent === 1 ? 'Your saved day is synced.' : `${sent} saved days are synced.`);
@@ -70,5 +83,7 @@ export function useOffline(): OfflineState {
     return () => window.clearTimeout(handle);
   }, [sync, isOnline]);
 
-  return { isOnline, pending };
+  const settlePeriodQuestion = useCallback(() => setQuestions((current) => current.slice(1)), []);
+
+  return { isOnline, pending, periodQuestion: questions[0] ?? null, settlePeriodQuestion };
 }

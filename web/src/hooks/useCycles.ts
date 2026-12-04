@@ -1,28 +1,44 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CycleDto } from '@shared/types';
 import { useAuth } from '@/hooks/useAuth';
-import { getCycles, postCycleStart } from '@/lib/api/cycles';
+import { refreshCycleReads } from '@/lib/cycle-reads';
+import { deleteCycle, getCycles, patchCycleStart, postCycleStart } from '@/lib/api/cycles';
 
 export function useCycles() {
   const { status } = useAuth();
   return useQuery({ queryKey: ['cycles'], queryFn: getCycles, enabled: status === 'authed' });
 }
 
-/** True when a cycle's interval already covers this date. */
-export function cycleCovers(cycles: CycleDto[] | undefined, date: string): boolean {
-  return (cycles ?? []).some(
-    (c) => c.startDate <= date && (c.endDate === null || date <= c.endDate),
-  );
+/** True when a cycle already starts on this date — a lookup, not a rule. */
+export function isCycleStart(cycles: CycleDto[] | undefined, date: string): boolean {
+  return (cycles ?? []).some((c) => c.startDate === date);
+}
+
+/** A boundary change alters every read built on cycles, not only the list. */
+function useRefreshCycleReads() {
+  const queryClient = useQueryClient();
+  return () => refreshCycleReads(queryClient);
 }
 
 export function useStartCycle() {
-  const queryClient = useQueryClient();
+  const refresh = useRefreshCycleReads();
   return useMutation({
     mutationFn: ({ startDate, today }: { startDate: string; today: string }) =>
       postCycleStart(startDate, today),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['cycles'] });
-      queryClient.invalidateQueries({ queryKey: ['logs'] });
-    },
+    onSuccess: refresh,
+  });
+}
+
+export function useDeleteCycle() {
+  const refresh = useRefreshCycleReads();
+  return useMutation({ mutationFn: deleteCycle, onSuccess: refresh });
+}
+
+export function useEditCycleStart() {
+  const refresh = useRefreshCycleReads();
+  return useMutation({
+    mutationFn: ({ id, startDate, today }: { id: string; startDate: string; today: string }) =>
+      patchCycleStart(id, startDate, today),
+    onSuccess: refresh,
   });
 }

@@ -3,7 +3,13 @@ import { ok } from '../lib/respond';
 import { parseBody } from '../lib/validate';
 import { requireAuth } from '../middleware/auth';
 import { editCycleSchema, startCycleSchema } from '../schemas/cycles';
-import { editCycleStart, listCycles, startCycle, toCycleDto } from '../services/cycles';
+import {
+  deleteCycle,
+  editCycleStart,
+  listCycles,
+  startCycle,
+  toCycleDto,
+} from '../services/cycles';
 
 export const cyclesRouter = Router();
 
@@ -26,4 +32,12 @@ cyclesRouter.patch('/cycles/:id', requireAuth, async (req, res) => {
   const { startDate } = parseBody(editCycleSchema, req.body);
   const id = String(req.params.id);
   ok(res, toCycleDto(await editCycleStart(req.user.id, id, startDate)));
+});
+
+/** Undo a period start recorded by mistake. Its days go back to the cycle before it. */
+cyclesRouter.delete('/cycles/:id', requireAuth, async (req, res) => {
+  if (!req.user) throw new Error('requireAuth did not attach a user');
+  const id = String(req.params.id);
+  await deleteCycle(req.user.id, id);
+  ok(res, { id });
 });

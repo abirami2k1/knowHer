@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion';
 import { CloudOff } from 'lucide-react';
-import { useOffline } from '@/hooks/useOffline';
 import { useMotion } from '@/lib/motion';
 
 /**
@@ -8,8 +7,7 @@ import { useMotion } from '@/lib/motion';
  * waiting. It says what is true — the day is safe on the device — rather than
  * suggesting something went wrong.
  */
-export function OfflineBanner() {
-  const { isOnline, pending } = useOffline();
+export function OfflineBanner({ isOnline, pending }: { isOnline: boolean; pending: number }) {
   const { rise } = useMotion();
   if (isOnline && !pending) return null;
 

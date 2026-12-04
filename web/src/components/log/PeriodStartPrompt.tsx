@@ -4,20 +4,23 @@ import { formatCalendarDate } from '@/lib/dates';
 
 /**
  * A period start is always her decision, never inferred from a flow log (D3).
- * Declining leaves the bleeding day exactly as logged; it simply does not begin
- * a cycle.
+ * Three honest answers: yes (a cycle starts), no (remembered, never asked
+ * again), or closing the sheet — not sure yet, so Home asks once more later.
+ * The bleeding day stays exactly as logged whichever she picks.
  */
 export function PeriodStartPrompt({
   open,
   date,
   saving,
   onConfirm,
+  onDecline,
   onDismiss,
 }: {
   open: boolean;
   date: string;
   saving: boolean;
   onConfirm: () => void;
+  onDecline: () => void;
   onDismiss: () => void;
 }) {
   return (
@@ -27,15 +30,15 @@ export function PeriodStartPrompt({
         knowHer will start a new cycle from it.
       </p>
       <p className="mt-3 text-sm leading-relaxed text-muted">
-        If you're not sure, leave it for now — the day stays logged either way, and you can say so
+        Not sure? Just close this — the day stays logged, and knowHer will check with you once more
         later.
       </p>
       <div className="mt-6 space-y-3">
         <Button onClick={onConfirm} loading={saving}>
           Yes, my period started
         </Button>
-        <Button variant="secondary" onClick={onDismiss} disabled={saving}>
-          Not the start
+        <Button variant="secondary" onClick={onDecline} disabled={saving}>
+          No, it wasn't
         </Button>
       </div>
     </Sheet>

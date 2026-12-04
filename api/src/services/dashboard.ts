@@ -10,6 +10,7 @@ import {
 import type { User } from '../generated/prisma/client';
 import { addDays, daysBetween, toIsoDate, type CalendarDate } from '../lib/dates';
 import { assess, cycleCovering, logsForCycle, toEngineInput } from './cycles';
+import { unexplainedBleeding } from './reconcile';
 import { completedCycles } from './trends';
 
 /**
@@ -31,6 +32,7 @@ export async function buildDashboard(user: User, today: CalendarDate): Promise<D
   // Her typical length, for the UI to draw against. Own history first, then what
   // she told us at onboarding; null rather than a stand-in number.
   const cycleLengthTypical = stats.n >= 1 ? Math.round(stats.mean) : (user.avgCycleLength ?? null);
+  const unexplained = await unexplainedBleeding(user.id, today);
 
   if (!cycle) {
     return {
@@ -43,6 +45,7 @@ export async function buildDashboard(user: User, today: CalendarDate): Promise<D
       confirmedOvulationDay: null,
       cycleLengthTypical,
       fallback: 'no_history',
+      unexplainedBleeding: unexplained,
     };
   }
 
@@ -71,5 +74,6 @@ export async function buildDashboard(user: User, today: CalendarDate): Promise<D
     confirmedOvulationDay: assessment.ovulationDay,
     cycleLengthTypical,
     fallback,
+    unexplainedBleeding: unexplained,
   };
 }

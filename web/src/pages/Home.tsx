@@ -2,6 +2,8 @@ import { ArrowRight, CalendarDays, LineChart, PenLine, TrendingUp } from 'lucide
 import { Link } from 'react-router-dom';
 import { ExpectedOvulation } from '@/components/home/ExpectedOvulation';
 import { TodayCard } from '@/components/home/TodayCard';
+import { UnexplainedBleeding } from '@/components/home/UnexplainedBleeding';
+import { PeriodStartAction } from '@/components/log/PeriodStartAction';
 import { Card, Eyebrow } from '@/components/ui/Card';
 import { Loading, Skeleton, SkeletonCard } from '@/components/ui/Skeleton';
 import { lastFetchedDashboard, useDashboard } from '@/hooks/useDashboard';
@@ -86,6 +88,13 @@ export default function Home() {
         <>
           <TodayCard dashboard={shown} />
           <ExpectedOvulation expected={shown.expectedOvulation} />
+        </>
+      )}
+
+      {dashboard.data && (
+        <>
+          <UnexplainedBleeding date={dashboard.data.unexplainedBleeding} />
+          <PeriodStartAction offerLogLink />
         </>
       )}
 

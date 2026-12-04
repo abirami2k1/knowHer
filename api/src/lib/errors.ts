@@ -13,3 +13,17 @@ export class AppError extends Error {
     this.name = 'AppError';
   }
 }
+
+/**
+ * True when Postgres refused a write for breaking a unique constraint (Prisma
+ * P2002). Checked by code rather than class so it holds across Prisma's
+ * generated-client boundaries.
+ */
+export function isUniqueViolation(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code: unknown }).code === 'P2002'
+  );
+}

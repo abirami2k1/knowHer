@@ -10,6 +10,8 @@ export type { CycleStats, ExpectedOvulation } from './estimate';
 export { computeLutealLength, lutealDayFor } from './luteal';
 export { resolvePhase } from './phase';
 export type { PhaseResult } from './phase';
+export { isPeriodFlow, shouldAskPeriodStart } from './period';
+export type { PeriodStartContext } from './period';
 export { detectPeakDay } from './peak';
 export type { PeakResult, PeakStatus } from './peak';
 export { CYCLE_RULES, withRules } from './rules';

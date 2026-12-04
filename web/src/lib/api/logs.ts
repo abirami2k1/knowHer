@@ -1,4 +1,4 @@
-import type { DailyLogDto } from '@shared/types';
+import type { DailyLogDto, SavedLogDto } from '@shared/types';
 import { apiFetch } from './client';
 
 /** Everything a day can carry. The date identifies it; the rest is optional. */
@@ -15,11 +15,13 @@ export interface UpsertLogBody {
   mood?: string | null;
   energy?: number | null;
   symptoms?: string[];
+  /** She said this day's bleeding was not a period start (D3). */
+  notPeriodStart?: boolean;
 }
 
-/** Save or edit a day (upsert by date). */
-export function putLog(body: UpsertLogBody): Promise<DailyLogDto> {
-  return apiFetch<DailyLogDto>('/logs', { method: 'PUT', body: JSON.stringify(body) });
+/** Save or edit a day (upsert by date). Also says whether to ask about a period start. */
+export function putLog(body: UpsertLogBody): Promise<SavedLogDto> {
+  return apiFetch<SavedLogDto>('/logs', { method: 'PUT', body: JSON.stringify(body) });
 }
 
 /** The logged days in an inclusive range. */

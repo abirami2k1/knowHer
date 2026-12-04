@@ -1,6 +1,7 @@
-import type { DailyLogDto } from '../../../shared/types';
+import type { DailyLogDto, SavedLogDto } from '../../../shared/types';
+import { shouldAskPeriodStart } from '../domain/cycle';
 import type { DailyLog } from '../generated/prisma/client';
-import { toDbDate, toIsoDate, type CalendarDate } from '../lib/dates';
+import { addDays, daysBetween, toDbDate, toIsoDate, type CalendarDate } from '../lib/dates';
 import { prisma } from '../lib/prisma';
 import type { UpsertLogInput } from '../schemas/logs';
 import { cycleCovering, refreshSnapshot } from './cycles';
@@ -15,8 +16,11 @@ import { cycleCovering, refreshSnapshot } from './cycles';
  * If the day falls inside a cycle that has already closed, that cycle's stored
  * assessment is recomputed (D4) — a temperature backfilled weeks later must not
  * leave a stale verdict behind. Live cycles hold no snapshot to refresh.
+ *
+ * The answer also says whether to ask "is this the start of your period?" —
+ * the engine's rule, so the client never decides it (D3).
  */
-export async function upsertLog(userId: string, input: UpsertLogInput): Promise<DailyLogDto> {
+export async function upsertLog(userId: string, input: UpsertLogInput): Promise<SavedLogDto> {
   const { date, today: _today, ...fields } = input;
   const data = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined));
 
@@ -29,7 +33,18 @@ export async function upsertLog(userId: string, input: UpsertLogInput): Promise<
   const cycle = await cycleCovering(userId, date);
   if (cycle?.endDate) await refreshSnapshot(userId, cycle);
 
-  return toDailyLogDto(saved);
+  const previousDay = await prisma.dailyLog.findUnique({
+    where: { userId_date: { userId, date: toDbDate(addDays(date, -1)) } },
+    select: { flow: true },
+  });
+  const askPeriodStart = shouldAskPeriodStart({
+    flow: saved.flow,
+    previousDayFlow: previousDay?.flow ?? null,
+    daysIntoCycle: cycle ? daysBetween(toIsoDate(cycle.startDate), date) : null,
+    declined: saved.notPeriodStart,
+  });
+
+  return { log: toDailyLogDto(saved), askPeriodStart };
 }
 
 /** The logged days in an inclusive calendar-date range, oldest first. */
@@ -63,5 +78,6 @@ export function toDailyLogDto(log: DailyLog): DailyLogDto {
     mood: log.mood,
     energy: log.energy,
     symptoms: log.symptoms,
+    notPeriodStart: log.notPeriodStart,
   };
 }

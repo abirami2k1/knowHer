@@ -45,6 +45,7 @@ export const upsertLogSchema = z
     cervixPosition: z.enum(CERVIX_POSITIONS).nullish(),
     mood: z.enum(MOODS).nullish(),
     energy: z.int().min(ENERGY_MIN).max(ENERGY_MAX).nullish(),
+    notPeriodStart: z.boolean().optional(),
     symptoms: z
       .array(z.enum(SYMPTOMS))
       .max(SYMPTOMS.length)

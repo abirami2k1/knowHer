@@ -35,7 +35,7 @@ export interface EditPlan {
   update: { id: string; startDate: CalendarDate; length: number | null };
 }
 
-const DUPLICATE = () =>
+export const DUPLICATE = () =>
   new AppError(409, 'cycle_exists', 'A period is already recorded as starting that day');
 
 function lengthOf(startDate: CalendarDate, endDate: CalendarDate): number {
@@ -115,20 +115,24 @@ export function planEditStart(
     throw new AppError(400, 'invalid_input', 'A cycle cannot start after it ended');
   }
 
-  const previous = previousOf(existing, startDate, cycleId);
-  const next = nextOf(existing, startDate, cycleId);
-  // Moving past a neighbour would reorder her history; that is an edit of the
-  // other cycle, not this one.
-  if (next && cycle.endDate && daysBetween(next.startDate, cycle.endDate) >= 0) {
+  // A start may move only between its own neighbours. Moving past one would
+  // reorder her history (and, for the open cycle, overlap the one before it);
+  // that is an edit of the other cycle, not this one.
+  const before = previousOf(existing, cycle.startDate, cycleId);
+  const after = nextOf(existing, cycle.startDate, cycleId);
+  if (before && daysBetween(before.startDate, startDate) <= 0) {
+    throw new AppError(400, 'invalid_input', 'That start date crosses the cycle before it');
+  }
+  if (after && daysBetween(startDate, after.startDate) <= 0) {
     throw new AppError(400, 'invalid_input', 'That start date crosses the cycle after it');
   }
 
   return {
-    close: previous
+    close: before
       ? {
-          id: previous.id,
+          id: before.id,
           endDate: addDays(startDate, -1),
-          length: lengthOf(previous.startDate, addDays(startDate, -1)),
+          length: lengthOf(before.startDate, addDays(startDate, -1)),
         }
       : null,
     update: {
@@ -136,5 +140,38 @@ export function planEditStart(
       startDate,
       length: cycle.endDate ? lengthOf(startDate, cycle.endDate) : null,
     },
+  };
+}
+
+export interface DeletePlan {
+  /** The cycle being taken away. */
+  remove: string;
+  /**
+   * The cycle before it, which takes its days back: it ends where the removed one
+   * ended, or reopens (endDate null) if the removed one was the current cycle.
+   */
+  extend: { id: string; endDate: CalendarDate | null; length: number | null } | null;
+}
+
+/**
+ * Undoing a period start that was recorded by mistake. The days it covered go
+ * back to the cycle before it, so no gap opens between cycles and nothing
+ * overlaps. Removing her earliest cycle simply leaves those days outside any
+ * cycle, as they were before it was recorded. Logs are untouched (D2).
+ */
+export function planDelete(existing: Interval[], cycleId: string): DeletePlan {
+  const cycle = existing.find((i) => i.id === cycleId);
+  if (!cycle) throw new AppError(404, 'not_found', 'That cycle could not be found');
+
+  const previous = previousOf(existing, cycle.startDate, cycleId);
+  return {
+    remove: cycleId,
+    extend: previous
+      ? {
+          id: previous.id,
+          endDate: cycle.endDate,
+          length: cycle.endDate ? lengthOf(previous.startDate, cycle.endDate) : null,
+        }
+      : null,
   };
 }

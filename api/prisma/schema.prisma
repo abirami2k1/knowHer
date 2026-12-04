@@ -128,7 +128,7 @@ model Cycle {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([userId, startDate])
+  @@unique([userId, startDate]) // one cycle per start date; also blocks a double-submitted start (15.0.7)
 }
 
 model DailyLog {
@@ -148,6 +148,9 @@ model DailyLog {
   mood            String? // controlled vocab in /shared
   energy          Int? // 1–5
   symptoms        String[]        @default([]) // controlled vocab in /shared (queryable, unlike Json)
+  // She said this day's bleeding was not a period start (D3). Stops the app asking again;
+  // a cycle is never started or refused because of it.
+  notPeriodStart  Boolean         @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
