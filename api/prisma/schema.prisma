@@ -255,3 +255,13 @@ model PushSubscription {
   @@index([userId])
   @@index([nudgeTime])
 }
+
+/// A deleted account's Cognito subject, hashed (16.0.4). An access token stays
+/// cryptographically valid for up to its lifetime after the account is gone (JWKS
+/// verification cannot see revocation), and without this a request in that window
+/// would silently recreate an empty account. Holds no health data and is pruned
+/// once no token from before the deletion can still be valid.
+model DeletedIdentity {
+  subHash   String   @id // sha256 of the Cognito sub — never the sub itself
+  deletedAt DateTime @default(now())
+}

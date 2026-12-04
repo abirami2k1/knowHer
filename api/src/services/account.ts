@@ -8,7 +8,7 @@ import { listPostsByAuthor } from './content';
 import { listPushSubscriptions } from './push';
 import { toCycleDto } from './cycles';
 import { toDailyLogDto } from './logs';
-import { toProfile } from './users';
+import { hashSub, toProfile } from './users';
 
 // ── Export ───────────────────────────────────────────────────────────────────
 
@@ -56,8 +56,12 @@ export async function exportAccount(user: User, now: Date = new Date()): Promise
 
 export interface DeletionDeps {
   identity: IdentityAdmin;
-  /** Removes the user row; every cycle, log and summary cascades with it in one statement. */
-  deleteRows: (userId: string) => Promise<void>;
+  /**
+   * Removes the user row (every cycle, log and summary cascades with it) and, in
+   * the same transaction, remembers the hashed subject so a still-valid token
+   * cannot recreate the account.
+   */
+  deleteRows: (userId: string, cognitoSub: string) => Promise<void>;
   /** Remembers a Cognito user still to be removed, for the boot/daily retry. */
   queueRetry: (cognitoSub: string) => Promise<void>;
   countPosts: (userId: string) => Promise<number>;
@@ -65,8 +69,12 @@ export interface DeletionDeps {
 
 const realDeps = (): DeletionDeps => ({
   identity: cognitoAdmin(),
-  deleteRows: async (userId) => {
-    await prisma.user.delete({ where: { id: userId } });
+  deleteRows: async (userId, cognitoSub) => {
+    const subHash = hashSub(cognitoSub);
+    await prisma.$transaction([
+      prisma.user.delete({ where: { id: userId } }),
+      prisma.deletedIdentity.upsert({ where: { subHash }, create: { subHash }, update: {} }),
+    ]);
   },
   queueRetry: async (cognitoSub) => {
     await prisma.pendingCognitoDeletion.upsert({
@@ -114,7 +122,7 @@ export async function deleteAccount(
   }
 
   try {
-    await deps.deleteRows(user.id);
+    await deps.deleteRows(user.id, user.cognitoSub);
   } catch (error) {
     await deps.identity.enable(user.cognitoSub).catch(() => undefined);
     throw error;
@@ -128,6 +136,9 @@ export async function deleteAccount(
     return 'deleted_identity_pending';
   }
 }
+
+/** Two days: comfortably past the longest access-token lifetime Cognito allows (24 h). */
+const DELETED_IDENTITY_KEEP_MS = 2 * 24 * 60 * 60 * 1000;
 
 /**
  * Finish any Cognito deletions that failed at step 3. Run on API boot and daily.
@@ -149,4 +160,9 @@ export async function retryPendingDeletions(
     }
   }
   if (pending.length) console.info(`cognito deletion retry: ${pending.length} pending checked`);
+
+  // Past this age no access token from before the deletion can still verify
+  // (Cognito's longest access-token lifetime is a day), so the hash has done its job.
+  const cutoff = new Date(Date.now() - DELETED_IDENTITY_KEEP_MS);
+  await prisma.deletedIdentity.deleteMany({ where: { deletedAt: { lt: cutoff } } });
 }

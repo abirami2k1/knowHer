@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { User } from '../generated/prisma/client';
 import { deleteAccount, type DeletionDeps } from './account';
+import { hashSub } from './users';
 
 const USER = { id: 'u1', cognitoSub: 'sub-1', role: 'user' } as User;
 
@@ -62,5 +63,14 @@ describe('deleteAccount (D8)', () => {
       code: 'author_has_posts',
     });
     expect(steps).toEqual([]);
+  });
+});
+
+describe('hashSub', () => {
+  it('is stable, one-way-looking hex, and differs per subject', () => {
+    expect(hashSub('abc')).toBe(hashSub('abc'));
+    expect(hashSub('abc')).toMatch(/^[0-9a-f]{64}$/);
+    expect(hashSub('abc')).not.toBe(hashSub('abd'));
+    expect(hashSub('abc')).not.toContain('abc');
   });
 });
