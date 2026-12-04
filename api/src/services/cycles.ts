@@ -4,7 +4,7 @@ import type { Cycle, DailyLog } from '../generated/prisma/client';
 import { AppError } from '../lib/errors';
 import { daysBetween, toDbDate, toIsoDate, type CalendarDate } from '../lib/dates';
 import { prisma } from '../lib/prisma';
-import { planEditStart, planStart, type Interval } from './cycle-intervals';
+import { planDelete, planEditStart, planStart, type Interval } from './cycle-intervals';
 
 /**
  * Cycles are intervals (D2): a cycle owns every day from its startDate up to the
@@ -215,4 +215,41 @@ export async function editCycleStart(
 
   await refreshSnapshots(userId, [plan.close?.id, updated.endDate ? updated.id : null]);
   return updated;
+}
+
+/** The snapshot fields cleared when a cycle becomes live again (D4: live = computed on read). */
+const NO_SNAPSHOT = {
+  coverlineF: null,
+  ovulationDay: null,
+  peakDay: null,
+  lutealLength: null,
+  isAnovulatory: false,
+  confidence: null,
+  confidenceNote: null,
+};
+
+/**
+ * Undo a period start recorded by mistake. Its days return to the cycle before
+ * it (`planDelete`); logs are never touched, because they were never owned (D2).
+ */
+export async function deleteCycle(userId: string, cycleId: string): Promise<void> {
+  const owned = await prisma.cycle.findFirst({ where: { id: cycleId, userId } });
+  if (!owned) throw new AppError(404, 'not_found', 'That cycle could not be found');
+
+  const plan = planDelete(await intervalsFor(userId), cycleId);
+  const { extend } = plan;
+
+  await prisma.$transaction(async (tx) => {
+    await tx.cycle.delete({ where: { id: plan.remove } });
+    if (extend) {
+      await tx.cycle.update({
+        where: { id: extend.id },
+        data: extend.endDate
+          ? { endDate: toDbDate(extend.endDate), length: extend.length }
+          : { endDate: null, length: null, ...NO_SNAPSHOT },
+      });
+    }
+  });
+
+  if (extend?.endDate) await refreshSnapshots(userId, [extend.id]);
 }

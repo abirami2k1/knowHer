@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BbtChart } from '@/components/cycle/BbtChart';
 import { CycleFacts } from '@/components/cycle/CycleFacts';
 import { CycleNotes } from '@/components/cycle/CycleNotes';
+import { CycleStartControls } from '@/components/cycle/CycleStartControls';
 import { MucusRow } from '@/components/cycle/MucusRow';
 import { Card, Eyebrow } from '@/components/ui/Card';
 import { useAssessment } from '@/hooks/useAssessment';
@@ -19,7 +20,9 @@ import { Link } from 'react-router-dom';
 export default function Cycle() {
   const cycles = useCycles();
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const cycleId = selectedId ?? cycles.data?.[0]?.id;
+  // A selection can vanish (a removed start); fall back to the newest cycle.
+  const selected = cycles.data?.find((c) => c.id === selectedId) ?? cycles.data?.[0];
+  const cycleId = selected?.id;
   const assessment = useAssessment(cycleId);
 
   if (cycles.isPending) {
@@ -103,6 +106,15 @@ export default function Cycle() {
           <CycleFacts cycle={assessment.data.cycle} assessment={assessment.data.assessment} />
           <CycleNotes {...assessment.data} />
         </>
+      )}
+
+      {selected && (
+        <CycleStartControls
+          key={selected.id}
+          cycle={selected}
+          hasEarlier={cycles.data.some((c) => c.startDate < selected.startDate)}
+          onDeleted={() => setSelectedId(null)}
+        />
       )}
     </section>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AppError } from '../lib/errors';
-import { planEditStart, planStart, type Interval } from './cycle-intervals';
+import { planDelete, planEditStart, planStart, type Interval } from './cycle-intervals';
 
 const interval = (id: string, startDate: string, endDate: string | null = null): Interval => ({
   id,
@@ -136,5 +136,44 @@ describe('planEditStart', () => {
     expect(planEditStart(shuffled, 'b', '2026-07-31')).toEqual(
       planEditStart(history, 'b', '2026-07-31'),
     );
+  });
+});
+
+describe('planDelete — undoing a mistaken period start', () => {
+  const history = [
+    interval('a', '2026-08-04', '2026-08-31'),
+    interval('b', '2026-09-01', '2026-09-28'),
+    interval('c', '2026-09-29'),
+  ];
+
+  it('reopens the previous cycle when the current one is removed', () => {
+    expect(planDelete(history, 'c')).toEqual({
+      remove: 'c',
+      extend: { id: 'b', endDate: null, length: null },
+    });
+  });
+
+  it('lets the previous cycle absorb a removed middle cycle — no gap, no overlap', () => {
+    expect(planDelete(history, 'b')).toEqual({
+      remove: 'b',
+      extend: { id: 'a', endDate: '2026-09-28', length: 56 },
+    });
+  });
+
+  it('removes her earliest cycle without touching any other', () => {
+    expect(planDelete(history, 'a')).toEqual({ remove: 'a', extend: null });
+  });
+
+  it('removes an only cycle', () => {
+    expect(planDelete([interval('a', '2026-09-01')], 'a')).toEqual({ remove: 'a', extend: null });
+  });
+
+  it('refuses an unknown cycle', () => {
+    expect(codeOf(() => planDelete(history, 'zzz'))).toBe('not_found');
+  });
+
+  it('finds the previous cycle regardless of input order', () => {
+    const shuffled = [history[2]!, history[0]!, history[1]!];
+    expect(planDelete(shuffled, 'c').extend?.id).toBe('b');
   });
 });

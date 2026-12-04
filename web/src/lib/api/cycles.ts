@@ -12,3 +12,8 @@ export function postCycleStart(startDate: string, today: string): Promise<CycleD
     body: JSON.stringify({ startDate, today }),
   });
 }
+
+/** Undo a period start recorded by mistake. Its days go back to the cycle before it. */
+export function deleteCycle(id: string): Promise<{ id: string }> {
+  return apiFetch<{ id: string }>(`/cycles/${id}`, { method: 'DELETE' });
+}

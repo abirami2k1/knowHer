@@ -297,7 +297,7 @@ Legend for status: `[ ]` todo · `[~]` in progress · `[x]` done
 > received data.
 
 - [x] **15.0.1** `[api][web]` **Start the next period.** The prompt only fired when no cycle covered the date, and an open cycle covers every later date. The server now decides when to ask (engine rule: bleeding beyond spotting, not continuing yesterday's bleeding, and not inside the current cycle's opening days), and Home + Log carry an explicit "My period started" action. D3 wording updated. AC: a user with an open cycle can start the next one in two taps; the old cycle closes.
-- [ ] **15.0.2** `[api][web]` **Undo a mistaken period start.** `DELETE /cycles/:id` merges the interval into the previous cycle and refreshes its snapshot; planner unit tests; a UI to reach it. AC: no gap, no overlap; logs untouched.
+- [x] **15.0.2** `[api][web]` **Undo a mistaken period start.** `DELETE /cycles/:id` merges the interval into the previous cycle and refreshes its snapshot; planner unit tests; a UI to reach it. AC: no gap, no overlap; logs untouched.
 - [ ] **15.0.3** `[web]` **Correct a start date.** "Edit start date" on the cycle screen, calling the existing `PATCH /cycles/:id`. AC: start date moves; chart and history follow.
 - [ ] **15.0.4** `[web]` **Stale screens after a save.** Invalidate dashboard, assessment, history, trends and cycles on every log or cycle write. AC: log a temperature, open the chart at once, the point is there.
 - [ ] **15.0.5** `[web]` **Offline period-start question.** After sync, a queued bleeding day that starts a period asks once. AC: as stated.

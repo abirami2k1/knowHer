@@ -138,3 +138,36 @@ export function planEditStart(
     },
   };
 }
+
+export interface DeletePlan {
+  /** The cycle being taken away. */
+  remove: string;
+  /**
+   * The cycle before it, which takes its days back: it ends where the removed one
+   * ended, or reopens (endDate null) if the removed one was the current cycle.
+   */
+  extend: { id: string; endDate: CalendarDate | null; length: number | null } | null;
+}
+
+/**
+ * Undoing a period start that was recorded by mistake. The days it covered go
+ * back to the cycle before it, so no gap opens between cycles and nothing
+ * overlaps. Removing her earliest cycle simply leaves those days outside any
+ * cycle, as they were before it was recorded. Logs are untouched (D2).
+ */
+export function planDelete(existing: Interval[], cycleId: string): DeletePlan {
+  const cycle = existing.find((i) => i.id === cycleId);
+  if (!cycle) throw new AppError(404, 'not_found', 'That cycle could not be found');
+
+  const previous = previousOf(existing, cycle.startDate, cycleId);
+  return {
+    remove: cycleId,
+    extend: previous
+      ? {
+          id: previous.id,
+          endDate: cycle.endDate,
+          length: cycle.endDate ? lengthOf(previous.startDate, cycle.endDate) : null,
+        }
+      : null,
+  };
+}
