@@ -41,7 +41,7 @@ export default function Log() {
       if (outcome.queued) {
         // Held on the device until there is a connection. Starting a cycle is a
         // boundary the server owns, so the period-start question waits too —
-        // she is asked next time she opens this day online.
+        // the shell asks it once the day syncs (SyncedPeriodPrompt).
         toast.success("Saved on this device. It'll sync when you're back online.");
         return;
       }

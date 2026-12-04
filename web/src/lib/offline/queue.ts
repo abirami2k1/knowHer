@@ -41,6 +41,8 @@ export interface ReplayResult {
   rejected: number;
   /** True when the connection gave out again and entries are still waiting. */
   stillOffline: boolean;
+  /** Synced days the API says to ask about as a possible period start (D3), oldest first. */
+  askPeriodStart: string[];
 }
 
 /**
@@ -50,13 +52,14 @@ export interface ReplayResult {
  * block every day queued behind it.
  */
 export async function replayQueue(): Promise<ReplayResult> {
-  const result: ReplayResult = { sent: 0, rejected: 0, stillOffline: false };
+  const result: ReplayResult = { sent: 0, rejected: 0, stillOffline: false, askPeriodStart: [] };
   const waiting = (await pendingLogs()).sort((a, b) => a.queuedAt.localeCompare(b.queuedAt));
 
   for (const entry of waiting) {
     try {
-      await putLog(entry.body);
+      const saved = await putLog(entry.body);
       await remove(QUEUED_LOGS, entry.date);
+      if (saved.askPeriodStart) result.askPeriodStart.push(entry.date);
       result.sent += 1;
     } catch (error) {
       if (isOffline(error)) {
